@@ -44,8 +44,8 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      # Same gate as `make check-ci` — the shared script enforces >= 85% total
+      # Same gate as in `make qa` — it enforces >= 85% total
       # AND per package, so a PR can't drop one package's coverage while the
       # total stays green. Local and CI gates stay in lockstep by construction.
       - name: Check coverage threshold (total + per-package)
-        run: ./scripts/check-coverage.sh
+        run: make test-cov

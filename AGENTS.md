@@ -26,7 +26,7 @@ Revisit this section once the project has users other than its author.
 
 - Use `gh` for GitHub operations when available; in environments without it
   (e.g. remote agent sessions), use the GitHub MCP tools instead
-- Use `make` for workflow (`make check-ci`, `make test`, `make lint`)
+- Use `make` for workflow (`make qa`, `make test`, `make lint`)
 - Run commands from project root
 
 ## Plans
@@ -57,7 +57,7 @@ the discipline below regardless of what the hook can catch.
 2. Run `go test` — confirm it fails with the expected error
 3. Write minimal implementation to make tests pass
 4. Refactor with tests green
-5. Run `make check-ci` before PR
+5. Run `make qa` before PR
 
 **Never write a `.go` implementation file before the corresponding `_test.go` exists in the same directory. The hook will block you.**
 
@@ -153,7 +153,7 @@ If an open PR exists that covers the same area, commit directly to its branch in
 Run before every PR:
 
 ```bash
-make check-ci
+make qa
 ```
 
 Which runs: `golangci-lint`, `go build ./...`, tests with coverage ≥ 85%.

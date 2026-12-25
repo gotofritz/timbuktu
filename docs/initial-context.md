@@ -1364,7 +1364,7 @@ would make every spread unstable and the word useless.
 
 ### Frozen vectors
 
-`make check-ci` has no embedding server, so the fixture corpus under
+`make qa` has no embedding server, so the fixture corpus under
 `internal/eval/testdata/corpus/` is embedded **once** and the vectors committed
 as `vectors.json`. `CacheEmbedder` replays them; a cache miss is a hard failure
 naming the text, never a silent fallback, because a fallback would score half

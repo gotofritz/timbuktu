@@ -15,7 +15,7 @@
 # it automatically; it is a no-op once the right binary is installed.
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 workflow="$repo_root/.github/workflows/quality-check.yml"
 gomod="$repo_root/go.mod"
 
