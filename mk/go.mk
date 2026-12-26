@@ -9,7 +9,7 @@
 #   COVERAGE_MIN  the lowest coverage test-cov accepts, in percent
 
 .PHONY: build install test test-verbose test-race test-cov coverage-html lint lint-install vet fmt tidy clean \
-	 qa release release-snapshot release-patch release-minor release-major _bump
+	 audit qa release release-snapshot release-patch release-minor release-major _bump
 
 BIN ?= $(error BIN is not set: give the binary's name in the Makefile, above "include mk/go.mk")
 CMD ?= ./cmd/$(BIN)
@@ -75,6 +75,10 @@ tidy: ## Tidy go.mod and go.sum
 
 clean: ## Remove built binaries
 	rm -rf bin/
+
+# Not part of qa: its answer changes when a vulnerability is published.
+audit: ## Check the dependencies for known vulnerabilities the code calls (needs jq)
+	@bash mk/go/audit.sh
 
 # No recipe here, so a repository can add its own checks: `qa: scenarios`.
 qa: lint build test-cov ## Everything that must pass before a PR; changes no file

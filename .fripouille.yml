@@ -4,7 +4,7 @@ components:
   .: {function: cli}
 synced:
   .:
-    make/go: {version: 2, path: mk/go.mk}
+    make/go: {version: 3, path: mk/go.mk}
     make/common: {version: 1, path: mk/common.mk}
     github/settings: {version: 2, path: infra/modules/repository/main.tf}
     github/pr-title: {version: 1, path: .github/workflows/pr-title.yml}
