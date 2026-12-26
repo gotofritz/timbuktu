@@ -12,5 +12,18 @@ module "timbuktu" {
 
   # The checks a pull request waits for, by job name. Rename a job here too, or
   # a pull request waits for a check that never reports.
-  required_checks = []
+  required_checks = [
+    "Build & Test (macos-latest)",
+    "Build & Test (ubuntu-latest)",
+    "Build & Test (windows-latest)",
+    "Cross-compile darwin/amd64",
+    "Cross-compile darwin/arm64",
+    "Cross-compile linux/amd64",
+    "Cross-compile linux/arm64",
+    "Cross-compile windows/amd64",
+    "Cross-compile windows/arm64",
+    "Lint",
+    "Test Coverage",
+    "Vulnerability scan",
+  ]
 }
