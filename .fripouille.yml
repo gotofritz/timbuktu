@@ -9,3 +9,4 @@ synced:
     github/settings: {version: 2, path: infra/modules/repository/main.tf}
     github/pr-title: {version: 1, path: .github/workflows/pr-title.yml}
     github/release-go: {version: 1, path: .github/workflows/auto-release.yml}
+    github/audit-go: {version: 1, path: .github/workflows/audit-go.yml}
