@@ -6,3 +6,4 @@ synced:
   .:
     make/go: {version: 2, path: mk/go.mk}
     make/common: {version: 1, path: mk/common.mk}
+    github/settings: {version: 1, path: infra/modules/repository/main.tf}
