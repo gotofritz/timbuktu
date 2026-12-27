@@ -1,45 +1,62 @@
 {
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-branch-name.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-tdd.sh"
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/caveman-activate.sh"
-          },
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/troglodyte-activate.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
           {
             "type": "command",
-            "command": "echo 'IMPORTANT: Work on the branch the user specifies. If their prompt already names a branch, use it without asking. Otherwise, before any work, ask which git branch to work on and wait for the answer. Either way, do not default to the session-start branch.'"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ponytail-activate.sh"
           }
         ]
       }
     ],
     "UserPromptSubmit": [
       {
-        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/caveman-mode-tracker.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/troglodyte-mode-tracker.sh"
           }
         ]
-      }
-    ],
-    "PreToolUse": [
+      },
       {
-        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/check-tdd.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ponytail-mode-tracker.sh"
           }
         ]
       }
     ]
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "bash .claude/hooks/caveman-statusline.sh"
   }
 }
