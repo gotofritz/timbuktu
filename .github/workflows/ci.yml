@@ -48,7 +48,7 @@ jobs:
 
       # `./...` matches several packages, so go build checks that they compile
       # and discards the objects. Naming an output path would need /dev/null on
-      # Unix and NUL on Windows; this needs neither, and mirrors `make check-ci`.
+      # Unix and NUL on Windows; this needs neither, and mirrors `make qa`.
       - name: Build
         run: go build ./...
 

@@ -121,7 +121,7 @@ func corpusTexts(t *testing.T, ctx context.Context) []string {
 // queryTexts returns every query string the deterministic sweeps embed: the
 // question as typed (--rewrite off), the window fold (the default), and the
 // gold ceiling. The planners that need a model are not recorded — they are not
-// reproducible without one, which is why they are not in check-ci.
+// reproducible without one, which is why they are not in make qa.
 func queryTexts(t *testing.T) []string {
 	t.Helper()
 

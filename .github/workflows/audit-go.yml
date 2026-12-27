@@ -1,0 +1,64 @@
+name: Audit Go
+
+# Looks up the dependencies of every Go module of the repository in the list of
+# known vulnerabilities, with each module's `make audit` (mk/go.mk). Weekly
+# too, because a vulnerability can be published while nothing changes here.
+#
+# This file is a unit that frip shares between repositories, github/audit-go:
+# it names none of them.
+on:
+  push:
+    branches: [main]
+  # No filter on paths: a workflow that one skips never reports, and a required
+  # check would wait for it for ever.
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  audit:
+    # The name is the check a repository can require in infra/main.tf.
+    name: Vulnerability scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The newest Go, not the one in go.mod, so that the standard library's
+      # vulnerabilities it reports are only those with no release that fixes them.
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Audit every module
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          found=0
+          failed=0
+          while IFS= read -r file; do
+            found=1
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            if ! make -C "$dir" audit < /dev/null; then
+              echo "::error::make audit failed in $dir"
+              failed=1
+            fi
+          done < <(git ls-files ':(glob)**/go.mod')
+          if [ "$found" = 0 ]; then
+            echo "::error::no go.mod in this repository: nothing was audited"
+            exit 1
+          fi
+          exit "$failed"

@@ -47,7 +47,7 @@ ci: run the test suite on macOS as well as Linux
 ## Before opening a PR
 
 ```bash
-make check-ci   # golangci-lint + build + coverage ≥ 85% (total and per package)
+make qa   # golangci-lint + build + coverage ≥ 85% (total and per package)
 ```
 
 Keep PRs focused, include tests for behaviour changes, and update the docs

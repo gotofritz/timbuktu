@@ -1,0 +1,45 @@
+name: Retry without a runner
+
+# GitHub cancels a job that has waited 15 minutes for a runner, which happens
+# often for macOS, and the run then counts as failed. This runs its failed jobs
+# again, up to three times, and never a check that really failed: see
+# .github/scripts/retry-without-runner.sh. It works from the copy on the
+# default branch, whichever branch the run was for.
+#
+# The two files are a unit that frip shares between repositories,
+# github/retry: they name none of them. It looks after the workflows called CI
+# and Release, so a job on macOS has to be in one of those.
+on:
+  workflow_run:
+    workflows: [CI, Release]
+    types: [completed]
+
+permissions: {}
+
+# One at a time for each run.
+concurrency:
+  group: retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    name: Retry
+    # The script waits for the retries it starts, so the end of one starts nothing here.
+    if: >-
+      github.event.workflow_run.conclusion == 'failure'
+      && github.event.workflow_run.triggering_actor.login != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    # Waiting for three retries, each with its 15 minutes in the queue and the checks after it.
+    timeout-minutes: 180
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the jobs without a runner again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: bash .github/scripts/retry-without-runner.sh "$RUN"

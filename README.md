@@ -52,8 +52,8 @@ release workflow and has not been altered since.
 Requires:
 
 - Go 1.26+
-- `golangci-lint` v2 — needed only for `make lint` / `check` / `check-ci`, and
-  installed automatically the first time you run any of them (`make lint`
+- `golangci-lint` v2 — needed only for `make lint` and `make qa`, and
+  installed automatically the first time you run either of them (`make lint`
   depends on `make lint-install`). To install it up front, run `make
   lint-install`. It builds the pinned version from source **with this module's
   Go toolchain** — a linter built with an older Go refuses to lint a newer
@@ -138,34 +138,10 @@ New contributors: see **[CONTRIBUTING.md](CONTRIBUTING.md)** for one-time
 setup (pre-commit hooks, commit-message convention, and the tooling the hooks
 need on `PATH`).
 
-Run `make` (or `make help`) to list every target with a description — the
-Makefile is self-documenting, so this is always current:
-
-```
-$ make
-Usage: make <target>
-
-  build            Build the tbuk binary into bin/
-  check            Format, vet, lint, and test (run before committing)
-  check-ci         Full CI gate: lint + build + coverage >= 85%
-  clean            Remove built binaries
-  coverage         Print total coverage percentage
-  coverage-html    Open HTML coverage report
-  fmt              Format all Go files
-  help             Show this help
-  install          Install tbuk to $GOPATH/bin
-  lint             Run golangci-lint
-  release-major    Bump major (v0.2.0 -> v1.0.0) and push tag
-  release-minor    Bump minor (v0.1.1 -> v0.2.0) and push tag
-  release-patch    Bump patch (v0.1.0 -> v0.1.1) and push tag
-  release-snapshot Dry-run a release locally into dist/ (no tag, no push)
-  release          Run goreleaser against an already-pushed tag (normally CI does this)
-  serve            Serve output/ over HTTP for local feed testing
-  test             Run all tests
-  test-race        Run tests with the race detector
-  tidy             Tidy go.mod and go.sum
-  vet              Run go vet
-```
+Run `make` (or `make help`) to list every target with a description. The
+targets every Go repository shares are in `mk/common.mk` and `mk/go.mk`, kept
+in step by [frip](https://github.com/gotofritz/fripouille); only the `eval-*`
+targets in `Makefile` are this repository's own.
 
 Common ones during development:
 
@@ -173,8 +149,8 @@ Common ones during development:
 make test          # run all tests
 make test-race     # tests with race detector
 make lint          # golangci-lint
-make coverage      # total coverage percentage
-make check-ci      # full CI gate: lint + build + coverage ≥ 85% (total and per package)
+make test-cov      # tests, failing under 85% coverage (total or in a package)
+make qa            # everything before a PR: lint + build + test-cov
 ```
 
 CI runs the full suite on `ubuntu-latest`, `macos-latest` and `windows-latest` —

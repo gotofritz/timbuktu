@@ -1,5 +1,9 @@
 name: Auto Release
 
+# This file and release.yml are a unit that frip shares between repositories,
+# github/release-go: they name none of them. It needs a workflow called CI and
+# a .goreleaser.yaml, which are the repository's own.
+
 # Trigger after CI completes on main so the release only tags green builds.
 # A second job (goreleaser) runs GoReleaser directly in this workflow because
 # GitHub does not fire workflow triggers for tag pushes made by GITHUB_TOKEN.
@@ -21,7 +25,7 @@ jobs:
       bump: ${{ steps.bump.outputs.bump }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -31,9 +35,6 @@ jobs:
       #   feat!:                        → major  (a breaking change to what ships)
       #   (fix|refactor|perf|ci)!:      → minor
       #   (feat|fix|refactor|perf|ci):  → patch
-      #
-      # These match the table in README.md, which has always documented feat!:
-      # as a major bump; the workflow used to cap every breaking change at minor.
       #
       # Any commit type not listed (docs:, chore:, test:, …) is ignored.
       # If no releasable commits exist since the last tag, BUMP=none and no tag
@@ -117,17 +118,17 @@ jobs:
       attestations: write  # record the provenance attestation
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ needs.auto-release.outputs.version }}
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true
 
-      - uses: goreleaser/goreleaser-action@v7
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: '~> v2'
           args: release --clean
@@ -135,6 +136,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-checksums: dist/checksums.txt
