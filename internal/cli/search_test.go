@@ -13,6 +13,7 @@ import (
 	"github.com/gotofritz/timbuktu/internal/storage"
 )
 
+// @openspec metadata#one-pair
 func TestFindCommand_returnsResults(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -58,6 +59,7 @@ func TestSearchCommand_missingArg(t *testing.T) {
 	}
 }
 
+// @openspec metadata#no-pair
 func TestFindCommand_noArgs(t *testing.T) {
 	err := runCLI("find")
 	if err == nil {
@@ -65,6 +67,7 @@ func TestFindCommand_noArgs(t *testing.T) {
 	}
 }
 
+// @openspec search#nothing-indexed
 func TestSearchCommand_emptyDB(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -79,6 +82,7 @@ func TestSearchCommand_emptyDB(t *testing.T) {
 	}
 }
 
+// @openspec search#as-json
 func TestSearchCommand_jsonFormat(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -92,6 +96,7 @@ func TestSearchCommand_jsonFormat(t *testing.T) {
 	}
 }
 
+// @openspec search#unknown-mode
 func TestSearchCommand_invalidMode(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -134,6 +139,8 @@ func TestFindCommand_badFormat(t *testing.T) {
 	}
 }
 
+// @openspec search#hybrid-mode
+//
 // Hybrid scores are RRF sums (~0.03 max), not 0–1 cosine values, so a
 // 0–1 --min-score silently filters everything. The command must warn on
 // stderr when --min-score is combined with the default hybrid mode (P1-16).
@@ -165,6 +172,8 @@ func TestSearchCommand_hybridMinScoreWarns(t *testing.T) {
 	}
 }
 
+// @openspec search#vector-mode
+//
 // Vector mode uses 0–1 cosine scores, so a 0–1 --min-score is correct there
 // and must NOT trigger the warning.
 func TestSearchCommand_vectorMinScoreNoWarn(t *testing.T) {
@@ -193,6 +202,7 @@ func TestSearchCommand_vectorMinScoreNoWarn(t *testing.T) {
 	}
 }
 
+// @openspec search#long-chunk
 func TestTruncatePreview_shortUnchanged(t *testing.T) {
 	s := "café"
 	if got := cli.TruncatePreview(s, 120); got != s {
@@ -200,6 +210,7 @@ func TestTruncatePreview_shortUnchanged(t *testing.T) {
 	}
 }
 
+// @openspec search#long-chunk
 func TestTruncatePreview_multibyteStaysValid(t *testing.T) {
 	// 200 accented runes; byte length far exceeds 120, so naive text[:120]
 	// would slice mid-rune. Truncation must stay valid UTF-8.
@@ -216,6 +227,8 @@ func TestTruncatePreview_multibyteStaysValid(t *testing.T) {
 	}
 }
 
+// @openspec search#exclusion
+//
 // `tbuk search` reads its query as an expression (issue #136): the user typed
 // it, so the punctuation and the operators in it are meant. `tbuk ask` does
 // not — that path sends a natural-language question, which has no operators in
@@ -243,6 +256,7 @@ func TestSearchCommand_readsOperators(t *testing.T) {
 	}
 }
 
+// @openspec search#phrase
 func TestSearchCommand_readsQuotedPhrases(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -321,6 +335,7 @@ func captureStdout(t *testing.T, fn func()) string {
 	return <-done
 }
 
+// @openspec health-check#embedding-server-down
 func TestDoctorCommand_showsSearch(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)

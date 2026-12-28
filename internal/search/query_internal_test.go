@@ -14,6 +14,8 @@ func TestParseQuery_lenientTreatsEveryFieldAsATerm(t *testing.T) {
 	}
 }
 
+// @openspec search#phrase
+// @openspec search#dash-inside-a-word
 func TestParseQuery_operators(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -195,6 +197,7 @@ func TestParsedQuery_match(t *testing.T) {
 	}
 }
 
+// @openspec search#only-an-exclusion
 func TestParsedQuery_negativeMatch(t *testing.T) {
 	if got := parseQuery("main consumption", true).negativeMatch(); got != "" {
 		t.Errorf("no exclusions: want %q, got %q", "", got)

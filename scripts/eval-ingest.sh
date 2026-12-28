@@ -23,8 +23,7 @@ fi
 PATHS=(
   README.md
   docs/user-guide.md
-  docs/initial-context.md
-  docs/plans
+  openspec/specs
 )
 
 if [ ! -f "$ROOT/config.yaml" ]; then

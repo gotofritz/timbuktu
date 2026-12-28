@@ -77,6 +77,7 @@ func mockChat(tokens []string, err error) func(context.Context, []llm.Message, .
 	}
 }
 
+// @openspec ask#a-question
 func TestRunAsk_streamsOutput(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var out bytes.Buffer
@@ -112,6 +113,7 @@ func capturingChat(got *[]llm.CallOptions) func(context.Context, []llm.Message, 
 	}
 }
 
+// @openspec prompt-templates#model-settings
 func TestRunAsk_forwardsManifestCallOptions(t *testing.T) {
 	tmpl := buildQATemplate(t) // manifest: temperature 0.2, max_tokens 2048
 	var out bytes.Buffer
@@ -145,6 +147,7 @@ func TestRunAsk_forwardsManifestCallOptions(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#model-settings
 func TestRunAsk_honorsExplicitTemperatureZero(t *testing.T) {
 	dir := t.TempDir()
 	tmplDir := filepath.Join(dir, "qa")
@@ -179,6 +182,7 @@ func TestRunAsk_honorsExplicitTemperatureZero(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#limit-on-the-passages
 func TestRunAsk_trimsChunksToRetrievalMaxTokens(t *testing.T) {
 	dir := t.TempDir()
 	tmplDir := filepath.Join(dir, "qa")
@@ -222,6 +226,7 @@ func TestRunAsk_trimsChunksToRetrievalMaxTokens(t *testing.T) {
 	}
 }
 
+// @openspec ask#not-as-it-arrives
 func TestRunAsk_noStream(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var out bytes.Buffer
@@ -245,6 +250,7 @@ func TestRunAsk_noStream(t *testing.T) {
 	}
 }
 
+// @openspec ask#with-sources
 func TestRunAsk_printsCitations(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var out bytes.Buffer
@@ -275,6 +281,7 @@ func TestRunAsk_printsCitations(t *testing.T) {
 	}
 }
 
+// @openspec terminal-safety#escape-codes-in-an-answer
 func TestRunAsk_stripsTerminalEscapesFromOutput(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var out bytes.Buffer
@@ -312,6 +319,7 @@ func TestRunAsk_stripsTerminalEscapesFromOutput(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#no-equals-sign
 func TestRunAsk_badVarFormat(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var out bytes.Buffer
@@ -335,6 +343,8 @@ func TestRunAsk_badVarFormat(t *testing.T) {
 	}
 }
 
+// @openspec ask#warning
+//
 // With no retrieved chunks, ask must warn to the error writer that it is
 // answering from model priors, then still call the LLM.
 func TestRunAsk_emptyContext_warns(t *testing.T) {
@@ -364,6 +374,8 @@ func TestRunAsk_emptyContext_warns(t *testing.T) {
 	}
 }
 
+// @openspec ask#context-required
+//
 // --require-context must abort before the LLM call when retrieval is empty.
 func TestRunAsk_requireContext_aborts(t *testing.T) {
 	tmpl := buildQATemplate(t)
@@ -394,6 +406,7 @@ func TestRunAsk_requireContext_aborts(t *testing.T) {
 	}
 }
 
+// @openspec ask#search-fails
 func TestRunAsk_retrieveError(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var out bytes.Buffer
@@ -415,6 +428,7 @@ func TestRunAsk_retrieveError(t *testing.T) {
 	}
 }
 
+// @openspec ask#model-fails
 func TestRunAsk_chatError(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var out bytes.Buffer
@@ -436,6 +450,7 @@ func TestRunAsk_chatError(t *testing.T) {
 	}
 }
 
+// @openspec ask#model-fails
 func TestRunAsk_streamError(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var out bytes.Buffer
@@ -590,6 +605,8 @@ normalize:
 	return tmpl
 }
 
+// @openspec output-normalization#declared
+//
 // A template that declares a pipeline gets its completion repaired, whatever
 // the model streamed.
 func TestRunAsk_appliesTemplateNormalization(t *testing.T) {
@@ -623,6 +640,8 @@ func TestRunAsk_appliesTemplateNormalization(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#not-declared
+//
 // Templates without a pipeline keep the model's output verbatim.
 func TestRunAsk_leavesOutputAloneWithoutPipeline(t *testing.T) {
 	tmpl := buildQATemplate(t)
@@ -647,6 +666,8 @@ func TestRunAsk_leavesOutputAloneWithoutPipeline(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#piped-to-a-file
+//
 // Output that another program consumes must stay pure: the citations footer is
 // provenance for the person running the command, not part of the record stream.
 func TestRunAsk_recordsOutputKeepsCitationsOffStdout(t *testing.T) {
@@ -681,6 +702,8 @@ func TestRunAsk_recordsOutputKeepsCitationsOffStdout(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#only-filters
+//
 // A template with only line filters still produces prose, so its citations stay
 // where they were.
 func TestRunAsk_filterOnlyTemplateKeepsCitationsOnStdout(t *testing.T) {
@@ -723,6 +746,8 @@ func TestRunAsk_filterOnlyTemplateKeepsCitationsOnStdout(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#no-records
+//
 // A model that returns nothing usable normalizes to an empty string. The
 // records contract still holds: an empty file, not a file with a blank line.
 func TestRunAsk_emptyRecordsOutputWritesNothing(t *testing.T) {
@@ -747,6 +772,8 @@ func TestRunAsk_emptyRecordsOutputWritesNothing(t *testing.T) {
 	}
 }
 
+// @openspec ask#one-newline
+//
 // Whatever the pipeline, the answer ends with exactly one newline: a model that
 // already ends its text with one must not gain a blank line from it.
 func TestRunAsk_endsWithExactlyOneNewline(t *testing.T) {
@@ -809,6 +836,8 @@ func buildFilterTemplate(t *testing.T) *prompts.Template {
 	return tmpl
 }
 
+// @openspec ask#empty
+//
 // A model that streams no text at all leaves the user staring at a bare
 // "Sources:" list with nothing above it. Say so, rather than exiting 0 in
 // silence.
@@ -934,6 +963,8 @@ func refusingChat(t *testing.T) func(context.Context, []llm.Message, ...llm.Call
 	}
 }
 
+// @openspec context-budget#no-window
+//
 // Without a window there is no guard: an oversized prompt goes out untouched,
 // exactly as it did before the guard existed.
 func TestRunAsk_contextGuardOffWithoutAWindow(t *testing.T) {
@@ -960,6 +991,8 @@ func TestRunAsk_contextGuardOffWithoutAWindow(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#it-fits
+//
 // A prompt that fits is sent exactly as rendered — the guard is invisible.
 func TestRunAsk_contextGuardLeavesAFittingPromptAlone(t *testing.T) {
 	var out, errOut bytes.Buffer
@@ -980,6 +1013,8 @@ func TestRunAsk_contextGuardLeavesAFittingPromptAlone(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#passages-with-filler
+//
 // Over budget, the retrieved text is compacted before any passage is dropped:
 // every chunk still reaches the model and is still cited.
 func TestRunAsk_contextGuardSqueezesBeforeDropping(t *testing.T) {
@@ -1013,6 +1048,8 @@ func TestRunAsk_contextGuardSqueezesBeforeDropping(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#still-too-long
+//
 // When compaction is not enough, the lowest-ranked chunks go, and the warning
 // says how many.
 func TestRunAsk_contextGuardDropsChunksWhenCompactionIsNotEnough(t *testing.T) {
@@ -1039,6 +1076,8 @@ func TestRunAsk_contextGuardDropsChunksWhenCompactionIsNotEnough(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#question-too-long
+//
 // A prompt that cannot fit even with no context at all fails here, with the
 // knobs named — not at the provider, as an HTTP 4xx.
 func TestRunAsk_contextGuardErrorsWhenNothingFits(t *testing.T) {
@@ -1056,6 +1095,8 @@ func TestRunAsk_contextGuardErrorsWhenNothingFits(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#window-in-the-template
+//
 // A template pinned to a wide-window model overrides the config's window.
 func TestRunAsk_contextGuardManifestWindowWins(t *testing.T) {
 	tmpl := buildTemplateWith(t,
@@ -1081,6 +1122,8 @@ func TestRunAsk_contextGuardManifestWindowWins(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#room-for-the-reply
+//
 // The template's own output budget is what the window has to hold back for,
 // when it declares one.
 func TestRunAsk_contextGuardReservesManifestMaxTokens(t *testing.T) {
@@ -1106,6 +1149,8 @@ func TestRunAsk_contextGuardReservesManifestMaxTokens(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#context-required
+//
 // --require-context means "answer from my documents or not at all", so a budget
 // that leaves room for none of them aborts rather than answering ungrounded.
 func TestRunAsk_contextGuardRequireContextWhenAllDropped(t *testing.T) {
@@ -1124,6 +1169,8 @@ func TestRunAsk_contextGuardRequireContextWhenAllDropped(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#no-passage-left
+//
 // Without --require-context the same budget answers anyway, warning that every
 // retrieved passage was dropped.
 func TestRunAsk_contextGuardDropsEverythingAndWarns(t *testing.T) {
@@ -1145,6 +1192,8 @@ func TestRunAsk_contextGuardDropsEverythingAndWarns(t *testing.T) {
 	}
 }
 
+// @openspec ask#only-thinking
+//
 // A reasoning model that spends the whole budget thinking streams no text, and
 // the generic "raise max_tokens" hint leaves the user guessing which of several
 // causes it was. The reasoning arrives on its own field, so say it plainly.
@@ -1187,6 +1236,8 @@ func TestRunAsk_reasonedWithoutAnswering_namesTheCause(t *testing.T) {
 	}
 }
 
+// @openspec ask#empty
+//
 // The definite wording must not appear when nothing said the model reasoned —
 // a warning that asserts a cause it did not observe is worse than a vague one.
 func TestRunAsk_emptyWithoutReasoning_doesNotClaimReasoning(t *testing.T) {

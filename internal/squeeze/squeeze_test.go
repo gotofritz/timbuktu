@@ -7,6 +7,7 @@ import (
 	"github.com/gotofritz/timbuktu/internal/squeeze"
 )
 
+// @openspec context-budget#code-in-a-passage
 func TestText(t *testing.T) {
 	tests := []struct {
 		name string
@@ -125,6 +126,7 @@ func TestText_idempotent(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#passages-with-filler
 func TestText_shrinksProse(t *testing.T) {
 	in := "The report is really quite long, and the author actually wrote " +
 		"a very detailed summary of the results."

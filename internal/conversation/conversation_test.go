@@ -39,6 +39,8 @@ func equal(a, b []string) bool {
 	return true
 }
 
+// @openspec conversation-threads#long-thread
+//
 // Replay keeps the most recent turns: a thread is read backwards from the
 // question in front of you, and history_turns bounds how far back.
 func TestReplay(t *testing.T) {
@@ -77,6 +79,8 @@ func TestReplay_doesNotAliasInput(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#second-question
+//
 // History replays as role-tagged pairs, oldest first, ahead of the current
 // turn's rendered user message — not as text inlined into the template (D3).
 func TestMessages_order(t *testing.T) {

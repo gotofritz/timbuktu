@@ -55,6 +55,8 @@ func threadOf(pairs ...string) *conversation.Thread {
 	return th
 }
 
+// @openspec conversation-threads#second-question
+//
 // Prior turns go back to the model as role-tagged pairs ahead of the current
 // turn's rendered user message — not as text inlined into the template (D3).
 func TestRunAsk_sessionReplaysHistoryAsMessages(t *testing.T) {
@@ -91,6 +93,8 @@ func TestRunAsk_sessionReplaysHistoryAsMessages(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#follow-up-question
+//
 // `and maps?` retrieved on its own reaches nothing: the planner folds the
 // thread into the query so the second turn's evidence is about maps, not about
 // whatever the first turn happened to return (D5).
@@ -120,6 +124,8 @@ func TestRunAsk_sessionRetrievesOnThePlannedQuery(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#complete-answer
+//
 // A stored turn is question + query + answer + citations, against the thread it
 // was asked in.
 func TestRunAsk_sessionAppendsTheCompletedTurn(t *testing.T) {
@@ -152,6 +158,8 @@ func TestRunAsk_sessionAppendsTheCompletedTurn(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#failed-or-empty-answer
+//
 // A provider error mid-stream writes nothing: half an answer replayed as
 // context is worse than a thread that lost a turn (D10).
 func TestRunAsk_sessionAppendsNothingOnStreamError(t *testing.T) {
@@ -176,6 +184,8 @@ func TestRunAsk_sessionAppendsNothingOnStreamError(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#failed-or-empty-answer
+//
 // A completion with no text in it is not a turn worth replaying: an empty
 // assistant message teaches the model nothing and costs the next prompt a pair.
 func TestRunAsk_sessionAppendsNothingForAnEmptyAnswer(t *testing.T) {
@@ -197,6 +207,8 @@ func TestRunAsk_sessionAppendsNothingForAnEmptyAnswer(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#complete-answer
+//
 // The stored answer is the normalized text — what the user actually saw.
 func TestRunAsk_sessionStoresTheNormalizedAnswer(t *testing.T) {
 	tmpl := buildTemplateWith(t,
@@ -237,6 +249,8 @@ func TestRunAsk_sessionAppendError(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#neither
+//
 // Without --session nothing changes: the model gets exactly the two messages a
 // single-shot ask has always sent, and nothing is recorded. That is the
 // regression bar for the whole feature.
@@ -277,6 +291,8 @@ func historyThread(n int) *conversation.Thread {
 	return th
 }
 
+// @openspec context-budget#long-thread
+//
 // Grounded evidence for the question in front of you beats a transcript of the
 // ones behind it, so the oldest turns go before the retrieved text is touched.
 func TestRunAsk_contextGuardDropsHistoryBeforeChunks(t *testing.T) {
@@ -312,6 +328,8 @@ func TestRunAsk_contextGuardDropsHistoryBeforeChunks(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#long-thread
+//
 // The most recent pair is the floor: pronoun resolution dies without it, so
 // chunks are compacted and then dropped around it rather than through it.
 func TestRunAsk_contextGuardKeepsTheMostRecentPair(t *testing.T) {
@@ -338,6 +356,8 @@ func TestRunAsk_contextGuardKeepsTheMostRecentPair(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#last-turn
+//
 // A prompt that still does not fit with one pair and no chunks gives the floor
 // up too — and says so, because an answer with no thread behind it reads very
 // differently from one with it.
@@ -366,6 +386,8 @@ func TestRunAsk_contextGuardDropsTheThreadEntirely(t *testing.T) {
 	}
 }
 
+// @openspec context-budget#question-too-long
+//
 // Even with the thread gone there is a prompt that cannot fit, and it fails
 // locally rather than at the provider.
 func TestRunAsk_contextGuardErrorsWithAThreadAndNoRoom(t *testing.T) {
@@ -414,6 +436,8 @@ func fakeLLMServer(t *testing.T) *httptest.Server {
 	return srv
 }
 
+// @openspec conversation-threads#nothing-to-continue
+//
 // --continue names the thread you were just in, so with no threads at all it is
 // an error: falling back to a single-shot ask would look identical on screen
 // and answer from nothing (D11).
@@ -431,6 +455,8 @@ func TestAskCommand_continueWithoutAnySession(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#new-name
+//
 // A name that does not exist yet is created: a thread is a shell history file,
 // not a resource to provision (D11).
 func TestAskCommand_sessionCreatesAndAppends(t *testing.T) {
@@ -494,6 +520,8 @@ func TestAskCommand_sessionCreatesAndAppends(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#both
+//
 // The two ways of naming a thread are alternatives, not a combination.
 func TestAskCommand_sessionAndContinueAreExclusive(t *testing.T) {
 	home := t.TempDir()
@@ -505,6 +533,8 @@ func TestAskCommand_sessionAndContinueAreExclusive(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#no-tables
+//
 // A knowledge base built before sessions existed says what to run rather than
 // failing with a raw "no such table" (D9).
 func TestAskCommand_sessionWithoutTheTables(t *testing.T) {

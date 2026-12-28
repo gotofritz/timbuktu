@@ -7,6 +7,7 @@ import (
 	"github.com/gotofritz/timbuktu/internal/eval"
 )
 
+// @openspec evaluation#label
 func TestMatchesPath(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -43,6 +44,7 @@ func TestMatchesPath(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#label
 func TestMatchesText(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -72,6 +74,7 @@ func TestMatchesText(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#label
 func TestLabelMatches(t *testing.T) {
 	label := eval.Label{Path: "go/slices.md", Contains: "capacity is doubled"}
 	tests := []struct {

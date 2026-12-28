@@ -49,3 +49,10 @@ jobs:
       # total stays green. Local and CI gates stay in lockstep by construction.
       - name: Check coverage threshold (total + per-package)
         run: make test-cov
+
+      - name: Install OpenSpec
+        # Node is on the runner already
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: Check that every scenario has a test
+        run: make scenarios

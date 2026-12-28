@@ -19,6 +19,9 @@ import (
 	"github.com/gotofritz/timbuktu/internal/preprocess"
 )
 
+// @openspec ingestion#new-file
+// @openspec ask#a-question
+//
 // TestCLI_endToEnd drives the assembled binary through the root command —
 // init → ingest (real .md fixture, DefaultFileExtractor) → search → meta
 // set/list → stats → delete — with only the embedding server faked (httptest).
@@ -111,6 +114,8 @@ func TestCLI_endToEnd(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#copy-kept
+//
 // TestIngestCommand_archivesRawSource drives the real ingest command end to end
 // and asserts the on-ingest raw archive: a plain ingest copies the source into
 // ~/.tbuk/raw, and --no-raw suppresses the copy. Only the embedding server is
@@ -163,6 +168,8 @@ func TestIngestCommand_archivesRawSource(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#continue
+//
 // TestCLI_conversationEndToEnd drives a whole thread through the assembled root
 // command — init → ingest → ask --session → ask -c → session show → chat →
 // session delete — with only the embedding and chat endpoints faked. It is the
@@ -339,6 +346,8 @@ func TestCLI_fixtureCorpusEval(t *testing.T) {
 	}
 }
 
+// @openspec configuration#success
+//
 // TestExecute_success covers the exported Execute wrapper on a non-erroring
 // command (it must not call os.Exit).
 func TestExecute_success(t *testing.T) {
@@ -354,6 +363,8 @@ func TestExecute_success(t *testing.T) {
 	cli.Execute()
 }
 
+// @openspec configuration#failure
+//
 // TestExecute_exitCodeOnError verifies the Execute wrapper exits non-zero when
 // the root command returns an error. Uses the re-exec-self subprocess pattern
 // because Execute calls os.Exit, which would terminate the test binary.

@@ -49,6 +49,7 @@ func containsName(names []string, want string) bool {
 	return false
 }
 
+// @openspec export#into-a-folder
 func TestResolveExportTarget_dirGetsTimestampedName(t *testing.T) {
 	dir := t.TempDir()
 	got, err := cli.ResolveExportTarget(dir, fixedNow)
@@ -76,6 +77,7 @@ func TestResolveExportTarget_existingFileUsedAsIs(t *testing.T) {
 	}
 }
 
+// @openspec export#to-a-file
 func TestResolveExportTarget_nonexistentTreatedAsFile(t *testing.T) {
 	dir := t.TempDir()
 	target := filepath.Join(dir, "new.tar")
@@ -96,6 +98,7 @@ func TestResolveExportTarget_trailingSlashNonexistentIsError(t *testing.T) {
 	}
 }
 
+// @openspec export#complete
 func TestRunExport_writesValidArchive(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -121,6 +124,7 @@ func TestRunExport_writesValidArchive(t *testing.T) {
 	wantPerm(t, target, 0o600)
 }
 
+// @openspec export#existing-file
 func TestRunExport_declineOverwriteAborts(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -142,6 +146,7 @@ func TestRunExport_declineOverwriteAborts(t *testing.T) {
 	}
 }
 
+// @openspec export#replacing-it
 func TestRunExport_acceptOverwriteReplaces(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -162,6 +167,7 @@ func TestRunExport_acceptOverwriteReplaces(t *testing.T) {
 	}
 }
 
+// @openspec export#replacing-it
 func TestRunExport_forceSkipsPrompt(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -184,6 +190,7 @@ func TestRunExport_forceSkipsPrompt(t *testing.T) {
 	}
 }
 
+// @openspec export#to-a-file
 func TestRunExport_createsMissingParentDir(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -204,6 +211,7 @@ func TestExportCommand_missingArg(t *testing.T) {
 	}
 }
 
+// @openspec export#a-knowledge-base
 func TestExportCommand_endToEnd(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)

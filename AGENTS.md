@@ -39,28 +39,59 @@ internal/{prompts,conversation,normalize}/  templates, threads, repairing what a
 internal/{export,importer}/       a snapshot of a knowledge base, out and in
 internal/eval/                    scores retrieval and answers
 internal/storage/                 SQLite: schema and repositories
+internal/scenarios/               a check of this repository: every scenario has a test
 ```
 
 Dependencies point inward, and providers depend only on shared interfaces.
 
-`docs/initial-context.md` has the design of each part, and is long. Find the section with
-`grep -n '^## ' docs/initial-context.md`, and read only what your change touches. Update it
-before merging a change to the architecture, boundaries or core patterns.
+Easy to break, and not obvious from any one file:
 
-## Plans
+- **Everything is built in `openApp`** (`internal/cli/app.go`). Commands take what they need from it.
+- **A chunk has two texts.** `text` is what people and models read; `search_text`, from
+  `searchtext.Reduce`, is what is embedded and indexed. Never show one or search the other.
+- **`ReplaceForDocument` swaps a document's chunks in one transaction**, after extraction and
+  embedding are done. A failure before it leaves the old ones.
+- **Embeddings of two models are never mixed.** `ingest` checks the dimension. `reindex` must not,
+  or its first document would stop it.
+- **`import` never reads the archive's embeddings or config.** It embeds again, with the config of
+  the knowledge base it runs in.
+- **Bump `ExtractorVersion` when extraction changes**, or old text is taken for current.
+- **A row that is not there is `storage.ErrNotFound`**, so that a failed query is never taken for one.
+- **`RetrieveMany` with one query is `Retrieve` exactly.** The evaluation relies on it.
+- **`condense` and `expand` never cost the user the answer**: any failure falls back to `window`.
+- **A turn is stored only once its answer is complete.** Model answers are not retried.
+- **Text from documents and models reaches the terminal only through the sanitizer.**
+- **A label of the evaluation names a document, never a chunk**: chunk numbers move whenever chunking
+  changes.
+- **Tests run on Windows too**: use `setHome`, `docPath` and `wantPerm`.
 
-- `docs/plans/` holds the plans from before OpenSpec that are not built yet, with the roadmap in
-  `next-steps.md`. Read only the one you work on. A new change goes through OpenSpec.
-- A finished plan moves to `docs/archive/` in the same PR, as
-  `YYYY-MM-DD-HHMM-<shortsha>-<name>.md`, with the date and SHA of the commit that archives it.
+Not goals: a web page, plugins, encryption at rest, several users, sync.
+
+Before merging a change to the architecture, boundaries or core patterns, update this section.
+
+## Scenarios and tests
+
+What `tbuk` does is in `openspec/specs/<area>/spec.md`: read only the areas you change. A test names
+the scenario it covers in a comment above it:
+
+```go
+// @openspec ingestion#embedding-fails
+func TestIngestFile_embedFailureKeepsOldChunks(t *testing.T) {
+```
+
+- The reference is `<area>#<scenario>`, in lower case, every run of other characters one hyphen.
+  Use `<area>#<requirement>#<scenario>` when two requirements of an area share a scenario name.
+- `make scenarios` (part of `make qa`) fails on a scenario with no test, and on a reference to no
+  scenario. It needs `npm install -g @fission-ai/openspec@2.4.1`.
+- It does not check `openspec/changes/`: add the references in the PR that archives the change.
 
 ## Only here
 
 - `README.md` is the one place that says which Go version is needed, and it matches `go.mod`.
 - `cz check` runs on commit messages, and `feat` and `fix` make the release's changelog.
   `CONTRIBUTING.md` has the setup of the hooks.
-- The evaluation in `docs/eval/` is labelled against `README.md`, `docs/user-guide.md`,
-  `docs/initial-context.md` and `docs/plans/`: moving or removing one of them breaks its labels.
+- The evaluation in `docs/eval/` is labelled against `README.md` and `docs/user-guide.md`: moving one
+  of them breaks its labels. Its corpus has `openspec/specs/` too.
 - frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and its shared workflows, which
   `.fripouille.yml` lists: don't edit them here. This repository's own make targets go in
   `Makefile`.

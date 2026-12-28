@@ -30,6 +30,7 @@ func TestIngestCommand_missingArg(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#no-such-file
 func TestIngestCommand_nonExistentPath(t *testing.T) {
 	err := runCLI("ingest", "/no/such/path/ever/exists")
 	if err == nil {
@@ -37,6 +38,7 @@ func TestIngestCommand_nonExistentPath(t *testing.T) {
 	}
 }
 
+// @openspec health-check#healthy
 func TestDoctorCommand_showsCounts(t *testing.T) {
 	dir := t.TempDir()
 	cfgPath := dir + "/config.yaml"
@@ -61,6 +63,8 @@ func TestPrintFileResult_error(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#new-file
+//
 // Single-file success must print a one-line result unconditionally.
 func TestPrintFileResult_success_printsChunks(t *testing.T) {
 	var outBuf, errBuf bytes.Buffer
@@ -74,6 +78,8 @@ func TestPrintFileResult_success_printsChunks(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#unchanged
+//
 // Single-file skip must print (unconditionally, no --verbose needed).
 func TestPrintFileResult_skipped_prints(t *testing.T) {
 	var outBuf, errBuf bytes.Buffer
@@ -86,6 +92,7 @@ func TestPrintFileResult_skipped_prints(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#one-bad-file
 func TestPrintDirResults_mixed(t *testing.T) {
 	results := []ingest.Result{
 		{Path: "/a.md", Chunks: 3},
@@ -124,6 +131,8 @@ func TestPrintDirResults_allOK(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#one-bad-file
+//
 // A directory ingest prints what needs acting on, not a line per file.
 func TestPrintDirResults_quietByDefault(t *testing.T) {
 	results := []ingest.Result{
@@ -148,6 +157,7 @@ func TestPrintDirResults_quietByDefault(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#verbose
 func TestPrintDirResults_verboseListsEveryFile(t *testing.T) {
 	results := []ingest.Result{{Path: "/notes/a.md", Chunks: 3}, {Path: "/notes/b.md", Skipped: true}}
 

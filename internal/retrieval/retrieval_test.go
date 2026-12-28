@@ -36,6 +36,7 @@ func TestRetriever_returnsTopK(t *testing.T) {
 	}
 }
 
+// @openspec ask#with-sources
 func TestRetriever_citationFormat(t *testing.T) {
 	results := []search.SearchResult{
 		{ChunkID: 1, DocumentID: 10, Path: "/docs/readme.md", ChunkIndex: 2, Text: "content", Score: 0.9},

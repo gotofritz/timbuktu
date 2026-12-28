@@ -26,6 +26,8 @@ func TestExecuteContext_threadsContext(t *testing.T) {
 	}
 }
 
+// @openspec setup#another-root
+//
 // The global --root flag must thread through to the composition root so a data
 // command opens its database beneath the chosen root, not ~/.tbuk (issue #95).
 func TestRoot_rootFlagRoutesDataUnderRoot(t *testing.T) {
@@ -47,6 +49,8 @@ func TestRoot_rootFlagRoutesDataUnderRoot(t *testing.T) {
 	}
 }
 
+// @openspec setup#only-a-config-file
+//
 // With --config but no --root, the config file's own directory becomes the data
 // root, so `--config <dir>/config.yaml` behaves like `--root <dir>`: data lands
 // beside the config, never under ~/.tbuk (issue #96).
@@ -71,6 +75,8 @@ func TestRoot_configDirBecomesRootWithoutRootFlag(t *testing.T) {
 	}
 }
 
+// @openspec configuration#impossible-value
+//
 // An invalid config must fail every command fast via the root
 // PersistentPreRunE, with a message that points at the config (P1-17).
 func TestRoot_invalidConfigFailsFast(t *testing.T) {
@@ -91,6 +97,8 @@ func TestRoot_invalidConfigFailsFast(t *testing.T) {
 	}
 }
 
+// @openspec configuration#wrong-arguments
+//
 // Usage is help for someone who typed the command wrong. A command that ran and
 // then failed has nothing to do with usage, and printing it buries the error.
 func TestExecute_usageOnlyForMisuse(t *testing.T) {
@@ -136,6 +144,8 @@ func TestExecute_usageOnlyForMisuse(t *testing.T) {
 	}
 }
 
+// @openspec configuration#failure
+//
 // Cobra prints the error itself; printing it again in Execute doubles every
 // failure.
 func TestExecute_reportsAnErrorOnce(t *testing.T) {

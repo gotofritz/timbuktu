@@ -44,6 +44,8 @@ const userTmpl = `Question: {{ .Question }}{{ range .Chunks }}
 Source: {{ .Citation }}
 {{ .Text }}{{ end }}`
 
+// @openspec prompt-templates#nothing-set
+//
 // TestManifest_defaults — missing optional fields get default values.
 func TestManifest_defaults(t *testing.T) {
 	dir := t.TempDir()
@@ -73,6 +75,8 @@ description: "minimal"
 	}
 }
 
+// @openspec prompt-templates#broken-template
+//
 // TestManifest_badYAML — error on malformed manifest.
 func TestManifest_badYAML(t *testing.T) {
 	dir := t.TempDir()
@@ -104,6 +108,8 @@ func TestManifest_missingTemplate(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#rendering
+//
 // TestTemplateRender_qa — built-in qa template renders expected output.
 func TestTemplateRender_qa(t *testing.T) {
 	dir := t.TempDir()
@@ -145,6 +151,8 @@ func TestTemplateRender_qa(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#a-variable
+//
 // TestTemplateRender_customVar — --var language=French appears in output.
 func TestTemplateRender_customVar(t *testing.T) {
 	dir := t.TempDir()
@@ -175,6 +183,8 @@ func TestTemplateRender_customVar(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#list
+//
 // TestTemplateList — returns all template names with valid manifest.yaml.
 func TestTemplateList(t *testing.T) {
 	dir := t.TempDir()
@@ -241,6 +251,8 @@ func TestTemplateList_nonexistentDir(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#broken-template
+//
 // TestTemplateRender_systemError — system template execution error propagates.
 func TestTemplateRender_systemError(t *testing.T) {
 	dir := t.TempDir()
@@ -264,6 +276,8 @@ func TestTemplateRender_systemError(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#broken-template
+//
 // TestTemplateRender_userError — user template execution error propagates.
 func TestTemplateRender_userError(t *testing.T) {
 	dir := t.TempDir()
@@ -317,6 +331,7 @@ func TestLoad_readsNormalizePipeline(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#unknown-filter
 func TestLoad_rejectsUnknownNormalizeFilter(t *testing.T) {
 	dir := t.TempDir()
 	tdir := filepath.Join(dir, "cards")
@@ -418,6 +433,8 @@ func TestManifest_rewrite(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#impossible-value
+//
 // Expansion is a count of extra wordings, and it is a template key for the same
 // reason the mode is: it spends the template's model.
 func TestManifest_expand(t *testing.T) {
@@ -474,6 +491,8 @@ func TestLoad_acceptsEveryRewriteMode(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#impossible-value
+//
 // A typo in the planner mode fails at template load rather than after a model
 // call, the rule normalize's filters already follow.
 func TestLoad_rejectsBadRewrite(t *testing.T) {

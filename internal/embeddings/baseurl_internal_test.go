@@ -6,6 +6,8 @@ import (
 	"github.com/gotofritz/timbuktu/internal/config"
 )
 
+// @openspec providers#empty-address
+//
 // With an empty BaseURL, the llama and ollama embedder factories must resolve
 // their own provider default rather than leaving the host blank (which sends
 // requests to a schemeless "/embedding" URL).

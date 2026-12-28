@@ -97,6 +97,7 @@ func llamaHandlerFormat(t *testing.T, vecs [][]float32, arrayFormat bool) http.H
 
 // --- llama.cpp tests ---
 
+// @openspec providers#embedding
 func TestLlamaEmbedder_success(t *testing.T) {
 	vecs := [][]float32{{0.1, 0.2, 0.3}, {0.4, 0.5, 0.6}}
 	srv := httptest.NewServer(llamaHandler(t, vecs))
@@ -228,6 +229,7 @@ func TestLlamaEmbedder_perTextRequests(t *testing.T) {
 
 // --- Ollama tests ---
 
+// @openspec providers#embedding
 func TestOllamaEmbedder_success(t *testing.T) {
 	want := [][]float32{{0.1, 0.2, 0.3}, {0.4, 0.5, 0.6}}
 	srv := httptest.NewServer(ollamaHandler(t, [][][]float32{want}, nil))
@@ -371,6 +373,7 @@ func TestOllamaEmbedder_rateLimitError(t *testing.T) {
 
 // --- OpenAI tests ---
 
+// @openspec providers#embedding
 func TestOpenAIEmbedder_success(t *testing.T) {
 	want := [][]float32{{0.1, 0.2}, {0.3, 0.4}}
 	srv := httptest.NewServer(openAIHandler(t, want))
@@ -400,6 +403,7 @@ func TestOpenAIEmbedder_success(t *testing.T) {
 	}
 }
 
+// @openspec providers#plain-http-to-another-machine
 func TestOpenAIEmbedder_rejectsInsecureRemoteBaseURL(t *testing.T) {
 	t.Setenv("OPENAI_API_KEY", "test-key")
 	cfg := config.EmbeddingConfig{
@@ -413,6 +417,7 @@ func TestOpenAIEmbedder_rejectsInsecureRemoteBaseURL(t *testing.T) {
 	}
 }
 
+// @openspec providers#hosted-provider-without-a-key
 func TestOpenAIEmbedder_missingKey(t *testing.T) {
 	t.Setenv("OPENAI_API_KEY", "")
 	cfg := config.EmbeddingConfig{
@@ -428,6 +433,7 @@ func TestOpenAIEmbedder_missingKey(t *testing.T) {
 
 // --- error body tests (P1-9) ---
 
+// @openspec providers#model-not-found
 func TestOpenAIEmbedder_errorBodyIncluded(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
@@ -451,6 +457,7 @@ func TestOpenAIEmbedder_errorBodyIncluded(t *testing.T) {
 	}
 }
 
+// @openspec providers#model-not-found
 func TestLlamaEmbedder_errorBodyIncluded(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusServiceUnavailable)
@@ -473,6 +480,7 @@ func TestLlamaEmbedder_errorBodyIncluded(t *testing.T) {
 	}
 }
 
+// @openspec providers#model-not-found
 func TestOllamaEmbedder_errorBodyIncluded(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
@@ -497,6 +505,7 @@ func TestOllamaEmbedder_errorBodyIncluded(t *testing.T) {
 
 // --- factory tests ---
 
+// @openspec providers#unknown-provider
 func TestFactory_unknownProvider(t *testing.T) {
 	cfg := config.EmbeddingConfig{
 		Provider:  "unknown-provider",
@@ -530,6 +539,7 @@ func mlxHandler(t *testing.T, vecs [][]float32, gotAuth *string) http.HandlerFun
 	}
 }
 
+// @openspec providers#embedding
 func TestMLXEmbedder_success(t *testing.T) {
 	want := [][]float32{{0.1, 0.2}, {0.3, 0.4}}
 	var gotAuth string
@@ -567,6 +577,7 @@ func TestMLXEmbedder_success(t *testing.T) {
 	}
 }
 
+// @openspec providers#key-for-a-local-server
 func TestMLXEmbedder_optionalKeySendsBearer(t *testing.T) {
 	var gotAuth string
 	srv := httptest.NewServer(mlxHandler(t, [][]float32{{0.1}}, &gotAuth))
@@ -587,6 +598,7 @@ func TestMLXEmbedder_optionalKeySendsBearer(t *testing.T) {
 	}
 }
 
+// @openspec providers#plain-http-to-another-machine
 func TestMLXEmbedder_rejectsInsecureRemoteBaseURL(t *testing.T) {
 	t.Setenv("MLX_API_KEY", "sekrit")
 	cfg := config.EmbeddingConfig{
@@ -630,6 +642,7 @@ func TestMLXEmbedder_errorBodyIncluded(t *testing.T) {
 	}
 }
 
+// @openspec providers#busy-server
 func TestMLXEmbedder_retriesTransient(t *testing.T) {
 	// The shared retry policy applies: a 429 then success must succeed.
 	call := 0

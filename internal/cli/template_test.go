@@ -22,6 +22,7 @@ func writeManifest(t *testing.T, home, name, body string) string {
 	return path
 }
 
+// @openspec prompt-templates#edit
 func TestTemplateEdit_launchesEditorOnManifest(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -41,6 +42,7 @@ func TestTemplateEdit_launchesEditorOnManifest(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#edit
 func TestTemplateEdit_honorsConfiguredPromptsDir(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -85,6 +87,7 @@ func TestTemplateEdit_missingTemplateErrors(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#editor-fails
 func TestTemplateEdit_editorFailurePropagates(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)

@@ -93,6 +93,8 @@ func appendTurn(t *testing.T, r *storage.SessionRepo, sessionID int64, question,
 	return turn
 }
 
+// @openspec conversation-threads#same-name-in-capitals
+//
 // A name is stored normalized, so `--session Work` and `--session work` are the
 // same thread however the shell capitalised it (D11).
 func TestSessionRepo_createNormalizesName(t *testing.T) {
@@ -152,6 +154,8 @@ func TestSessionRepo_getByNameMiss(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#continue
+//
 // --continue targets the thread whose last turn is most recent, which is what a
 // person means by "the one I was just in" (D11).
 func TestSessionRepo_mostRecent(t *testing.T) {
@@ -184,6 +188,8 @@ func TestSessionRepo_mostRecent(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#complete-answer
+//
 // Turn indexes are consecutive from zero, and a turn round-trips with its
 // citations split back out of the stored newline-joined text (D8).
 func TestSessionRepo_appendAndReadTurns(t *testing.T) {
@@ -293,6 +299,7 @@ func TestSessionRepo_duplicateTurnIndexRejected(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#list
 func TestSessionRepo_listOrdersByRecency(t *testing.T) {
 	repo := storage.NewSessionRepo(openTestDB(t).DB())
 	ctx := context.Background()
@@ -325,6 +332,7 @@ func TestSessionRepo_listOrdersByRecency(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#rename
 func TestSessionRepo_rename(t *testing.T) {
 	repo := storage.NewSessionRepo(openTestDB(t).DB())
 	ctx := context.Background()
@@ -351,6 +359,8 @@ func TestSessionRepo_rename(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#delete
+//
 // Deleting a thread takes its turns with it, and leaves other threads alone.
 func TestSessionRepo_deleteCascades(t *testing.T) {
 	db := openTestDB(t)
@@ -380,6 +390,8 @@ func TestSessionRepo_deleteCascades(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#many-turns
+//
 // session.max_turns caps a thread; pruning drops the oldest turns and keeps the
 // most recent ones, which are the ones that get replayed.
 func TestSessionRepo_prune(t *testing.T) {
@@ -417,6 +429,8 @@ func TestSessionRepo_prune(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#document-deleted
+//
 // Threads are about the corpus, not about any one document: deleting a document
 // must not disturb them (they hold citation strings, not chunk ids).
 func TestSessionRepo_documentDeleteLeavesSessions(t *testing.T) {

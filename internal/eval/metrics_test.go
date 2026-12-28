@@ -20,6 +20,7 @@ func almost(t *testing.T, name string, got, want float64) {
 	}
 }
 
+// @openspec evaluation#the-search
 func TestScore(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -138,6 +139,7 @@ func TestScore_anchorsSelectThePassage(t *testing.T) {
 	almost(t, "Precision", got.Precision, 0.5)
 }
 
+// @openspec evaluation#the-search
 func TestAggregate(t *testing.T) {
 	ms := []eval.Metrics{
 		{Hit: 1, Recall: 1, Precision: 0.5, MRR: 1, NDCG: 1, Labels: 2, Retrieved: 4, Found: 2},

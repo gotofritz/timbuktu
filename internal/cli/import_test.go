@@ -311,6 +311,7 @@ func TestImportCommand_flags(t *testing.T) {
 	}
 }
 
+// @openspec import#unknown-value
 func TestImportCommand_rejectsUnknownConflictPolicy(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -331,6 +332,8 @@ func TestRestoreCommand_isGone(t *testing.T) {
 
 // ── importing ────────────────────────────────────────────────────────────────
 
+// @openspec import#whole-archive
+//
 // The core case: raw files come in from the archive, identity comes from the
 // archive's index, and the vectors are this machine's.
 func TestRunImport_importsRawFilesUnderTheirOriginalIdentity(t *testing.T) {
@@ -369,6 +372,8 @@ func TestRunImport_importsRawFilesUnderTheirOriginalIdentity(t *testing.T) {
 	}
 }
 
+// @openspec import#metadata
+//
 // User-set metadata is the user's own work and travels with the document.
 func TestRunImport_carriesUserMetadata(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{
@@ -392,6 +397,8 @@ func TestRunImport_carriesUserMetadata(t *testing.T) {
 	}
 }
 
+// @openspec import#its-config
+//
 // The archive's config is never read, let alone written.
 func TestRunImport_neverWritesTheArchiveConfig(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{{path: "/exporting/a.md", title: "A"}}, 4)
@@ -410,6 +417,8 @@ func TestRunImport_neverWritesTheArchiveConfig(t *testing.T) {
 	}
 }
 
+// @openspec import#no-source-in-the-archive
+//
 // A document the archive indexed but did not archive the bytes for cannot be
 // imported: report it and carry on.
 func TestRunImport_skipsDocumentsWithNoArchivedCopy(t *testing.T) {
@@ -439,6 +448,8 @@ func TestRunImport_skipsDocumentsWithNoArchivedCopy(t *testing.T) {
 
 // ── conflicts ────────────────────────────────────────────────────────────────
 
+// @openspec import#skip
+//
 // Default: a document already in the knowledge base is left exactly as it is.
 func TestRunImport_conflictSkipIsTheDefault(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{{path: "/shared/a.md", title: "theirs"}}, 4)
@@ -462,6 +473,8 @@ func TestRunImport_conflictSkipIsTheDefault(t *testing.T) {
 	}
 }
 
+// @openspec import#overwrite
+//
 // --on-conflict overwrite replaces the local copy with the archive's.
 func TestRunImport_conflictOverwrite(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{{path: "/shared/a.md", title: "theirs"}}, 4)
@@ -480,6 +493,8 @@ func TestRunImport_conflictOverwrite(t *testing.T) {
 	}
 }
 
+// @openspec import#ask
+//
 // --on-conflict ask prompts per document; "y" overwrites, anything else keeps.
 func TestRunImport_conflictAsk(t *testing.T) {
 	for _, tc := range []struct {
@@ -513,6 +528,8 @@ func TestRunImport_conflictAsk(t *testing.T) {
 	}
 }
 
+// @openspec import#ask
+//
 // Each prompt must read its own answer: buffering stdin per prompt swallows
 // the answers meant for the documents that follow.
 func TestRunImport_conflictAskReadsOneAnswerPerDocument(t *testing.T) {
@@ -541,6 +558,8 @@ func TestRunImport_conflictAskReadsOneAnswerPerDocument(t *testing.T) {
 	}
 }
 
+// @openspec import#skip
+//
 // Re-importing the same archive changes nothing, so a repeated import is safe.
 func TestRunImport_isIdempotent(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{{path: "/exporting/a.md", title: "A"}}, 4)
@@ -563,6 +582,8 @@ func TestRunImport_isIdempotent(t *testing.T) {
 	}
 }
 
+// @openspec import#new-document
+//
 // A document whose embedding fails must leave no trace: a row with no chunks
 // would be skipped as "already indexed" by every later import, stranding it.
 func TestRunImport_failedEmbedLeavesNoGhostDocument(t *testing.T) {
@@ -590,6 +611,8 @@ func TestRunImport_failedEmbedLeavesNoGhostDocument(t *testing.T) {
 	}
 }
 
+// @openspec import#existing-document
+//
 // A failed overwrite leaves the local document exactly as it was, rather than
 // half-adopting the archive's identity.
 func TestRunImport_failedOverwriteRestoresTheLocalDocument(t *testing.T) {
@@ -624,6 +647,8 @@ func TestRunImport_failedOverwriteRestoresTheLocalDocument(t *testing.T) {
 
 // ── a machine with no config yet ─────────────────────────────────────────────
 
+// @openspec import#confirmed
+//
 // A fresh machine is set up the way `tbuk init` would, then asked before
 // anything is embedded with settings the user has not seen.
 func TestRunImport_freshRootIsScaffoldedAndConfirmed(t *testing.T) {
@@ -650,6 +675,8 @@ func TestRunImport_freshRootIsScaffoldedAndConfirmed(t *testing.T) {
 	}
 }
 
+// @openspec import#declined
+//
 // Declining the confirmation stops before anything is embedded. The config
 // stays, so the user can edit it and re-run.
 func TestRunImport_freshRootDeclined(t *testing.T) {
@@ -673,6 +700,8 @@ func TestRunImport_freshRootDeclined(t *testing.T) {
 	}
 }
 
+// @openspec import#without-the-question
+//
 // --yes is the non-interactive path through that confirmation.
 func TestRunImport_freshRootWithYesSkipsThePrompt(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{{path: "/exporting/a.md", title: "A"}}, 4)
@@ -689,6 +718,8 @@ func TestRunImport_freshRootWithYesSkipsThePrompt(t *testing.T) {
 	}
 }
 
+// @openspec import#existing-config
+//
 // An existing config is never confirmed against: the user chose those settings.
 func TestRunImport_existingConfigIsNotConfirmed(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{{path: "/exporting/a.md", title: "A"}}, 4)
@@ -709,6 +740,7 @@ func TestRunImport_existingConfigIsNotConfirmed(t *testing.T) {
 
 // ── dry run ──────────────────────────────────────────────────────────────────
 
+// @openspec import#dry-run
 func TestRunImport_dryRunWritesNothing(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{
 		{path: "/exporting/a.md", title: "A"},
@@ -741,6 +773,7 @@ func TestRunImport_dryRunWritesNothing(t *testing.T) {
 
 // ── failure paths ────────────────────────────────────────────────────────────
 
+// @openspec import#no-such-file
 func TestRunImport_missingArchiveErrors(t *testing.T) {
 	root := t.TempDir()
 	r := newImportRun(t, filepath.Join(t.TempDir(), "no-such.tar"), root)
@@ -787,6 +820,8 @@ func TestRunImport_archiveWithoutIndexErrors(t *testing.T) {
 	}
 }
 
+// @openspec import#no-raw-archive
+//
 // Raw archiving disabled locally leaves imported sources nowhere to live.
 func TestRunImport_requiresALocalRawDir(t *testing.T) {
 	arc := buildKBArchive(t, []archiveDoc{{path: "/exporting/a.md", title: "A"}}, 4)
@@ -816,6 +851,8 @@ func TestRunImport_ingesterFailureSurfaces(t *testing.T) {
 	}
 }
 
+// @openspec import#whole-archive
+//
 // End to end through cobra with the real ingester factory: the archive's files
 // land, and a failure to reach the embedding provider is reported rather than
 // passed off as a successful import.
@@ -920,6 +957,8 @@ func TestRunImport_importsCustomTemplates(t *testing.T) {
 	}
 }
 
+// @openspec import#skip
+//
 // The built-ins exist on every machine, so an archive's copies collide with
 // them. Skipping is the default, which is what leaves local edits alone.
 func TestRunImport_skipsExistingTemplatesByDefault(t *testing.T) {
@@ -947,6 +986,8 @@ func TestRunImport_skipsExistingTemplatesByDefault(t *testing.T) {
 	}
 }
 
+// @openspec import#overwrite
+//
 // --on-conflict overwrite replaces a whole template, rather than merging the
 // archive's files into the local one and leaving something that may not load.
 func TestRunImport_overwriteReplacesTheWholeTemplate(t *testing.T) {
@@ -980,6 +1021,8 @@ func TestRunImport_overwriteReplacesTheWholeTemplate(t *testing.T) {
 	}
 }
 
+// @openspec import#ask
+//
 // --on-conflict ask decides one template at a time.
 func TestRunImport_asksPerTemplate(t *testing.T) {
 	arc := buildKBArchiveWith(t, nil, 4, map[string]map[string]string{
@@ -1020,6 +1063,7 @@ func TestRunImport_asksPerTemplate(t *testing.T) {
 
 // ── scopes ───────────────────────────────────────────────────────────────────
 
+// @openspec import#only-documents
 func TestRunImport_scopeDataLeavesTemplatesAlone(t *testing.T) {
 	arc := buildKBArchiveWith(t, []archiveDoc{{path: "/exporting/a.md", title: "A"}}, 4,
 		map[string]map[string]string{"mine": {"manifest.yaml": "name: mine"}})
@@ -1039,6 +1083,8 @@ func TestRunImport_scopeDataLeavesTemplatesAlone(t *testing.T) {
 	}
 }
 
+// @openspec import#only-templates
+//
 // Templates cost nothing to import, so nothing about the embedding setup —
 // not the confirmation, not even a usable raw directory — should gate them.
 func TestRunImport_scopeTemplatesNeedsNoEmbedding(t *testing.T) {
@@ -1108,6 +1154,7 @@ func TestRunImport_dryRunAccountsForScaffoldedBuiltins(t *testing.T) {
 	}
 }
 
+// @openspec import#dry-run
 func TestRunImport_dryRunListsTemplates(t *testing.T) {
 	arc := buildKBArchiveWith(t, []archiveDoc{{path: "/exporting/a.md", title: "A"}}, 4,
 		map[string]map[string]string{"mine": {"manifest.yaml": "name: mine"}})
@@ -1176,6 +1223,8 @@ func TestImportCommand_archivePathIsNotASubcommand(t *testing.T) {
 	}
 }
 
+// @openspec import#default
+//
 // Import is quiet too: what landed is the summary, what needs acting on is the
 // skips and failures.
 func TestRunImport_quietByDefault(t *testing.T) {
@@ -1206,6 +1255,7 @@ func TestRunImport_quietByDefault(t *testing.T) {
 	}
 }
 
+// @openspec import#verbose
 func TestRunImport_verboseListsEverything(t *testing.T) {
 	arc := buildKBArchiveWith(t, []archiveDoc{{path: "/exporting/a.md", title: "A"}}, 4,
 		map[string]map[string]string{"mine": {"manifest.yaml": "name: mine"}})

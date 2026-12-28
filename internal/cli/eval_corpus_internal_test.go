@@ -238,6 +238,8 @@ func assertMetrics(t *testing.T, sweep string, got, want eval.Metrics) {
 	}
 }
 
+// @openspec evaluation#ceiling
+//
 // TestFixtureCorpus_goldCeilingBeatsTheWindow is the measurement #24 has been
 // waiting for, and it costs no model call: the gold query is the standalone
 // question a human would have typed, so the gap between it and the window fold

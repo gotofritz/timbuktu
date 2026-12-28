@@ -1,0 +1,8 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The architecture and the rules that are easy to break are in AGENTS.md; designs must respect them
+  or change them explicitly. One user, proof of concept: no upgrade paths, no versioned migrations.
+  Local-first: everything works with models on this machine, and nothing leaves it unless the config
+  names a hosted provider.

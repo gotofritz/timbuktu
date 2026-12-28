@@ -40,6 +40,7 @@ func seedThread(t *testing.T, repo *storage.SessionRepo, name string, turns ...s
 
 // ── list ─────────────────────────────────────────────────────────────────────
 
+// @openspec conversation-threads#list
 func TestRunSessionList(t *testing.T) {
 	repo := sessionRepo(t)
 	seedThread(t, repo, "rust")
@@ -62,6 +63,7 @@ func TestRunSessionList(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#list
 func TestRunSessionList_empty(t *testing.T) {
 	var out bytes.Buffer
 	if err := cli.RunSessionList(context.Background(), &out, sessionRepo(t)); err != nil {
@@ -72,6 +74,8 @@ func TestRunSessionList_empty(t *testing.T) {
 	}
 }
 
+// @openspec terminal-safety#in-a-thread
+//
 // A thread name is user input and reaches the terminal like any other stored
 // string, so an escape sequence in one is stripped on the way out (D14).
 func TestRunSessionList_stripsControlCharacters(t *testing.T) {
@@ -89,6 +93,7 @@ func TestRunSessionList_stripsControlCharacters(t *testing.T) {
 
 // ── show ─────────────────────────────────────────────────────────────────────
 
+// @openspec conversation-threads#show
 func TestRunSessionShow(t *testing.T) {
 	repo := sessionRepo(t)
 	seedThread(t, repo, "go",
@@ -125,6 +130,8 @@ func TestRunSessionShow(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#what-was-searched-for
+//
 // --verbose prints the query retrieval actually ran, so a rewrite that fetched
 // the wrong thing is visible rather than mysterious.
 func TestRunSessionShow_verbosePrintsThePlannedQuery(t *testing.T) {
@@ -144,6 +151,8 @@ func TestRunSessionShow_verbosePrintsThePlannedQuery(t *testing.T) {
 	}
 }
 
+// @openspec terminal-safety#in-a-thread
+//
 // An answer echoes document text, which is untrusted: an OSC sequence stored in
 // a turn must not reach the terminal when the thread is read back (D14).
 func TestRunSessionShow_stripsControlCharacters(t *testing.T) {
@@ -166,6 +175,7 @@ func TestRunSessionShow_stripsControlCharacters(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#show
 func TestRunSessionShow_emptyThread(t *testing.T) {
 	repo := sessionRepo(t)
 	seedThread(t, repo, "go")
@@ -179,6 +189,8 @@ func TestRunSessionShow_emptyThread(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#unknown-name
+//
 // An unknown name is an error naming the threads that do exist — the usual
 // cause is a typo, and the answer is on screen (D11).
 func TestRunSessionShow_unknownNameListsTheKnownOnes(t *testing.T) {
@@ -198,6 +210,7 @@ func TestRunSessionShow_unknownNameListsTheKnownOnes(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#unknown-name
 func TestRunSessionShow_unknownNameWithNoThreadsAtAll(t *testing.T) {
 	var out bytes.Buffer
 	err := cli.RunSessionShow(context.Background(), &out, sessionRepo(t), "go", false)
@@ -211,6 +224,7 @@ func TestRunSessionShow_unknownNameWithNoThreadsAtAll(t *testing.T) {
 
 // ── rename ───────────────────────────────────────────────────────────────────
 
+// @openspec conversation-threads#rename
 func TestRunSessionRename(t *testing.T) {
 	repo := sessionRepo(t)
 	seedThread(t, repo, "go", storage.SessionTurn{Question: "q", Answer: "a"})
@@ -245,6 +259,8 @@ func TestRunSessionRename_unknownName(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#name-taken
+//
 // Renaming onto a name in use would merge two conversations, or fail with a raw
 // constraint error. It does neither.
 func TestRunSessionRename_ontoAnExistingName(t *testing.T) {
@@ -264,6 +280,7 @@ func TestRunSessionRename_ontoAnExistingName(t *testing.T) {
 
 // ── delete ───────────────────────────────────────────────────────────────────
 
+// @openspec conversation-threads#delete
 func TestRunSessionDelete_confirmed(t *testing.T) {
 	repo := sessionRepo(t)
 	seedThread(t, repo, "go", storage.SessionTurn{Question: "q", Answer: "a"})
@@ -280,6 +297,7 @@ func TestRunSessionDelete_confirmed(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#not-confirmed
 func TestRunSessionDelete_aborted(t *testing.T) {
 	repo := sessionRepo(t)
 	seedThread(t, repo, "go")
@@ -296,6 +314,7 @@ func TestRunSessionDelete_aborted(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#delete
 func TestRunSessionDelete_yesSkipsThePrompt(t *testing.T) {
 	repo := sessionRepo(t)
 	seedThread(t, repo, "go")
@@ -368,6 +387,8 @@ func TestSessionCommands_endToEnd(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#no-tables
+//
 // A knowledge base built before the tables existed says what to run, rather
 // than failing with a raw "no such table" (D9).
 func TestSessionCommands_withoutTheTables(t *testing.T) {

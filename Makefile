@@ -3,8 +3,14 @@ BIN := tbuk
 include mk/common.mk
 include mk/go.mk
 
-.PHONY: eval-record eval-record-lsa eval-ingest eval-defaults eval-condense-spread \
+.PHONY: scenarios eval-record eval-record-lsa eval-ingest eval-defaults eval-condense-spread \
 	 eval-generation eval-generation-spread
+
+qa: scenarios
+
+# Needs the openspec command, so it is behind a build tag and no part of `make test`.
+scenarios: ## Check that every scenario in openspec/specs has a test, and that every @openspec reference resolves
+	go test -count=1 -tags=openspec -run TestRepository ./internal/scenarios
 
 # Both targets write two files that have to agree: the vectors, and the metrics
 # those vectors score. Recording the baseline instead of hand-writing it into a

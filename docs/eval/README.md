@@ -38,11 +38,14 @@ default is settled without ever invoking a condenser.
 
 ## Reproducing
 
-The corpus is eleven documents: `README.md`, `docs/user-guide.md`,
-`docs/initial-context.md`, and `docs/plans/*.md`. `docs/archive/` is excluded on
-purpose — an archived plan is a near-duplicate of the prose that replaced it,
-so labelling one over the other would measure how the set was written rather
-than how retrieval performs.
+The corpus is `README.md`, `docs/user-guide.md` and `openspec/specs/`. Every
+label is in the first two; the specs say similar things in other words, so that
+there is something to tell them apart from.
+
+**The results below are from an older corpus**, of eleven documents: the first
+two, and the design document and plans that the specs replaced. The labels are
+the same, but the numbers cannot be compared with a new run. Record all of them
+again before using one as a baseline.
 
 ```bash
 make eval-ingest           # init + ingest + doctor, into ~/.tbuk-eval
@@ -142,7 +145,7 @@ every number below can be re-derived rather than trusted.
 
 | | |
 |---|---|
-| corpus | 11 documents, 345 chunks |
+| corpus | 11 documents, 345 chunks (the older corpus) |
 | embedding | `mlx/mlx-community/Qwen3-Embedding-0.6B-4bit-DWQ`, 1024 dimensions |
 | chat (rewrites) | `mlx/mlx-community/Qwen2.5-3B-Instruct-4bit` |
 | host | `fritznew.local` (Apple silicon) |
@@ -276,7 +279,7 @@ being right.
 So the headroom on this corpus is not in query planning at all. It is in
 chunking, ranking, or fusion — 400-token chunks over 345 of them, cut at
 sentence boundaries with no structural awareness, scored by RRF over a single
-embedding leg. That is roadmap #8 (re-ranking), #27 (parent-child) and #29
+embedding leg. That is #199 (re-ranking), #201 (parent-child) and #200
 (structural chunking), and this is the first evidence in the repository that
 says so rather than assuming it.
 

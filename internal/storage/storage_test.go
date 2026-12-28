@@ -24,6 +24,7 @@ func openTestDB(t *testing.T) *storage.DB {
 
 // ── migrations ────────────────────────────────────────────────────────────────
 
+// @openspec storage#opened-again
 func TestMigrations_idempotent(t *testing.T) {
 	db, err := storage.Open(":memory:")
 	if err != nil {
@@ -37,6 +38,8 @@ func TestMigrations_idempotent(t *testing.T) {
 	}
 }
 
+// @openspec storage#newer-database
+//
 // A database whose recorded schema version is newer than this binary knows
 // about must be rejected, not silently read/written with a misunderstood
 // schema (P1-22).
@@ -62,6 +65,8 @@ func TestMigrations_newerDBRejected(t *testing.T) {
 
 // ── foreign-key cascade across a connection pool (P0-1) ───────────────────────
 
+// @openspec document-management#confirmed
+//
 // TestForeignKeyCascade_AcrossPooledConnections proves the PRAGMA foreign_keys
 // setting reaches every pooled connection, not just the one that ran it during
 // Open. Deleting a document must cascade to its chunks (and the FTS delete
@@ -150,6 +155,8 @@ func TestForeignKeyCascade_AcrossPooledConnections(t *testing.T) {
 
 // ── search_text ───────────────────────────────────────────────────────────────
 
+// @openspec search-encoding#ingesting-code
+//
 // One string cannot serve three readers. chunks.text is what a person and the
 // model are shown; chunks.search_text is the reduced encoding the FTS5 index is
 // built from. The index must follow search_text, or code chunks keep being
@@ -218,6 +225,8 @@ func TestChunkRepo_RoundTripsSearchText(t *testing.T) {
 	}
 }
 
+// @openspec storage#replaced
+//
 // A re-ingest replaces a document's chunks; the index has to follow, or a
 // stale encoding keeps answering queries.
 func TestChunkRepo_ReplaceForDocumentUpdatesTheIndex(t *testing.T) {
@@ -498,6 +507,7 @@ func TestChunkRepo_DeleteByDocument(t *testing.T) {
 	}
 }
 
+// @openspec storage#replaced
 func TestChunkRepo_ReplaceForDocument(t *testing.T) {
 	ctx := context.Background()
 	db := openTestDB(t)
@@ -828,6 +838,7 @@ func TestOpen_FilePath(t *testing.T) {
 	_ = db2.Close()
 }
 
+// @openspec setup#database
 func TestOpen_FilePrivatePerms(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "perms.sqlite")
 	db, err := storage.Open(path)

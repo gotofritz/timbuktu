@@ -26,6 +26,7 @@ func TestCountTokens_empty(t *testing.T) {
 	}
 }
 
+// @openspec chunking#long-text
 func TestCountTokens_scriptAware(t *testing.T) {
 	// The estimator has no tokenizer to check itself against, so each case
 	// states the bound that matters: ASCII keeps the chars/4 calibration it
@@ -115,6 +116,7 @@ func firstRunes(s string, n int) string {
 
 // ── Chunker.Split ─────────────────────────────────────────────────────────────
 
+// @openspec chunking#short-text
 func TestChunker_basic_single_chunk(t *testing.T) {
 	c := &chunking.Chunker{Size: 800, Overlap: 100}
 	text := "Short text."
@@ -141,6 +143,7 @@ func TestChunker_basic_single_chunk(t *testing.T) {
 	}
 }
 
+// @openspec chunking#nothing-to-split
 func TestChunker_empty_returns_no_chunks(t *testing.T) {
 	c := &chunking.Chunker{Size: 800, Overlap: 100}
 	chunks := c.Split("")
@@ -149,6 +152,7 @@ func TestChunker_empty_returns_no_chunks(t *testing.T) {
 	}
 }
 
+// @openspec chunking#nothing-to-split
 func TestChunker_whitespace_only_returns_no_chunks(t *testing.T) {
 	c := &chunking.Chunker{Size: 800, Overlap: 100}
 	chunks := c.Split("   \n\t  ")
@@ -157,6 +161,7 @@ func TestChunker_whitespace_only_returns_no_chunks(t *testing.T) {
 	}
 }
 
+// @openspec chunking#two-chunks
 func TestChunker_overlap_reincluded(t *testing.T) {
 	// 3 sentences each ~400 tokens (1600 chars); total ~1200 tokens.
 	// Size=400, Overlap=100 → should produce multiple chunks.
@@ -176,6 +181,7 @@ func TestChunker_overlap_reincluded(t *testing.T) {
 	}
 }
 
+// @openspec chunking#order
 func TestChunker_chunks_indexed_sequentially(t *testing.T) {
 	sentence := strings.Repeat("w", 1596) + ". "
 	text := sentence + sentence + sentence
@@ -190,6 +196,7 @@ func TestChunker_chunks_indexed_sequentially(t *testing.T) {
 	}
 }
 
+// @openspec chunking#accents-and-emoji
 func TestChunker_multibyte_utf8_chunks_valid(t *testing.T) {
 	// CJK text (3 bytes/rune) with no sentence separators forces the
 	// byte-offset boundary logic to fall back to maxEnd, which can land
@@ -222,6 +229,7 @@ func TestChunker_multibyte_utf8_chunks_valid(t *testing.T) {
 	}
 }
 
+// @openspec chunking#accents-and-emoji
 func TestChunker_accented_utf8_chunks_valid(t *testing.T) {
 	// Accented Latin (2 bytes/rune) with sentence separators.
 	sentence := strings.Repeat("café résumé naïve ", 5) + ". "
@@ -234,6 +242,7 @@ func TestChunker_accented_utf8_chunks_valid(t *testing.T) {
 	}
 }
 
+// @openspec chunking#sentence-ends
 func TestChunker_boundary_picks_latest_separator(t *testing.T) {
 	// Mixed separator types: an early "! " must not win over the many later
 	// ". " breaks. With Size=800 (sizeBytes=3200) the first chunk should snap
@@ -261,6 +270,7 @@ func TestChunker_boundary_picks_latest_separator(t *testing.T) {
 	}
 }
 
+// @openspec chunking#no-sentence-end
 func TestChunker_boundary_falls_back_to_maxEnd_when_no_separator(t *testing.T) {
 	// No separators at all: boundary should fall back to maxEnd (sizeBytes),
 	// producing a full-size first chunk rather than a degenerate one.
@@ -314,6 +324,7 @@ func TestChunker_nonpositive_size_does_not_hang(t *testing.T) {
 	}
 }
 
+// @openspec chunking#order
 func TestChunker_last_chunk_covers_remainder(t *testing.T) {
 	sentence := strings.Repeat("z", 1596) + ". "
 	text := sentence + sentence + sentence
@@ -329,6 +340,7 @@ func TestChunker_last_chunk_covers_remainder(t *testing.T) {
 
 // ── Chunker.Split: token budget across scripts ────────────────────────────────
 
+// @openspec chunking#long-text
 func TestChunker_respectsTokenBudgetAcrossScripts(t *testing.T) {
 	// The acceptance criterion from #120: a chunk must not exceed the
 	// configured token size whatever script it is written in, because
@@ -368,6 +380,7 @@ func TestChunker_respectsTokenBudgetAcrossScripts(t *testing.T) {
 	}
 }
 
+// @openspec chunking#long-text
 func TestChunker_cjkChunksAreShorterInBytesThanASCII(t *testing.T) {
 	// Same token budget, denser script: a CJK chunk has to hold fewer bytes
 	// than an English one, or the budget is not doing its job. Under the byte
@@ -388,6 +401,7 @@ func TestChunker_cjkChunksAreShorterInBytesThanASCII(t *testing.T) {
 	}
 }
 
+// @openspec chunking#two-chunks
 func TestChunker_overlapIsMeasuredInTokensNotBytes(t *testing.T) {
 	// Overlap is a token count too: on CJK it must re-include about Overlap
 	// tokens' worth of runes, not Overlap*4 bytes' worth.
@@ -404,6 +418,7 @@ func TestChunker_overlapIsMeasuredInTokensNotBytes(t *testing.T) {
 	}
 }
 
+// @openspec chunking#bad-input
 func TestChunker_tinySizeDoesNotHang(t *testing.T) {
 	// A rune can cost more than the whole budget: an emoji is worth two
 	// tokens, so Size=1 leaves no room for even one of them. The span logic
@@ -448,6 +463,7 @@ func TestChunker_tinySizeDoesNotHang(t *testing.T) {
 	}
 }
 
+// @openspec chunking#bad-input
 func TestChunker_invalidUTF8DoesNotHang(t *testing.T) {
 	// Extracted text is not guaranteed to be valid UTF-8; decoding must still
 	// advance a byte at a time rather than stall on an undecodable one.

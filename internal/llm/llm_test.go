@@ -73,6 +73,7 @@ func collectTokens(ch <-chan llm.Token) []llm.Token {
 
 // --- Claude tests ---
 
+// @openspec providers#answering
 func TestClaudeProvider_stream(t *testing.T) {
 	events := []string{
 		"event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"Hello\"}}\n\n",
@@ -155,6 +156,7 @@ func TestClaudeProvider_error_event(t *testing.T) {
 	}
 }
 
+// @openspec providers#hosted-provider-without-a-key
 func TestClaudeProvider_missingKey(t *testing.T) {
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	cfg := &config.LLMConfig{
@@ -168,6 +170,8 @@ func TestClaudeProvider_missingKey(t *testing.T) {
 	}
 }
 
+// @openspec providers#plain-http-to-another-machine
+//
 // A cloud provider must refuse to attach the API key to a non-HTTPS,
 // non-loopback base_url (the key would cross the network unencrypted).
 func TestClaudeProvider_rejectsInsecureRemoteBaseURL(t *testing.T) {
@@ -270,6 +274,7 @@ func TestClaudeProvider_temperatureUnsetOmitted(t *testing.T) {
 
 // --- OpenAI tests ---
 
+// @openspec providers#answering
 func TestOpenAIProvider_stream(t *testing.T) {
 	events := []string{
 		"data: {\"choices\":[{\"delta\":{\"content\":\"Hi\"}}]}\n\n",
@@ -313,6 +318,7 @@ func TestOpenAIProvider_stream(t *testing.T) {
 	}
 }
 
+// @openspec providers#hosted-provider-without-a-key
 func TestOpenAIProvider_missingKey(t *testing.T) {
 	t.Setenv("OPENAI_API_KEY", "")
 	cfg := &config.LLMConfig{
@@ -328,6 +334,7 @@ func TestOpenAIProvider_missingKey(t *testing.T) {
 
 // --- Ollama tests ---
 
+// @openspec providers#answering
 func TestOllamaProvider_stream(t *testing.T) {
 	lines := []string{
 		`{"message":{"content":"Hey"},"done":false}`,
@@ -400,6 +407,7 @@ func TestFactory_llamaDefaultBaseURL(t *testing.T) {
 	}
 }
 
+// @openspec providers#answering
 func TestLlamaProvider_stream(t *testing.T) {
 	events := []string{
 		"data: {\"choices\":[{\"delta\":{\"content\":\"Lo\"}}]}\n\n",
@@ -534,6 +542,7 @@ func TestOpenAIProvider_streamCancellation_noLeak(t *testing.T) {
 
 // --- error body tests (P1-9) ---
 
+// @openspec providers#model-not-found
 func TestOpenAIProvider_errorBodyIncluded(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
@@ -555,6 +564,7 @@ func TestOpenAIProvider_errorBodyIncluded(t *testing.T) {
 	}
 }
 
+// @openspec providers#model-not-found
 func TestClaudeProvider_errorBodyIncluded(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
@@ -576,6 +586,7 @@ func TestClaudeProvider_errorBodyIncluded(t *testing.T) {
 	}
 }
 
+// @openspec providers#model-not-found
 func TestOllamaProvider_errorBodyIncluded(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
@@ -598,6 +609,7 @@ func TestOllamaProvider_errorBodyIncluded(t *testing.T) {
 
 // --- Factory tests ---
 
+// @openspec providers#unknown-provider
 func TestFactory_unknownProvider(t *testing.T) {
 	cfg := &config.LLMConfig{
 		Provider: "unknown-provider",
@@ -622,6 +634,7 @@ func TestFactory_ollamaNoAuth(t *testing.T) {
 	}
 }
 
+// @openspec providers#empty-address
 func TestFactory_ollamaDefaultBaseURL(t *testing.T) {
 	// No BaseURL → provider uses default localhost:11434.
 	cfg := &config.LLMConfig{
@@ -986,6 +999,7 @@ func TestFactory_mlxNoAuth(t *testing.T) {
 	}
 }
 
+// @openspec providers#empty-address
 func TestFactory_mlxDefaultBaseURL(t *testing.T) {
 	// No BaseURL → provider uses default localhost:8080.
 	t.Setenv("MLX_API_KEY", "")
@@ -998,6 +1012,7 @@ func TestFactory_mlxDefaultBaseURL(t *testing.T) {
 	}
 }
 
+// @openspec providers#answering
 func TestMLXProvider_stream(t *testing.T) {
 	events := []string{
 		"data: {\"choices\":[{\"delta\":{\"content\":\"Ap\"}}]}\n\n",
@@ -1050,6 +1065,7 @@ func TestMLXProvider_stream(t *testing.T) {
 	}
 }
 
+// @openspec providers#key-for-a-local-server
 func TestMLXProvider_optionalKeySendsBearer(t *testing.T) {
 	// When MLX_API_KEY is set the provider sends it as a Bearer token
 	// (some MLX servers support optional key protection).
@@ -1076,6 +1092,7 @@ func TestMLXProvider_optionalKeySendsBearer(t *testing.T) {
 	collectTokens(ch)
 }
 
+// @openspec providers#plain-http-to-another-machine
 func TestMLXProvider_rejectsInsecureRemoteBaseURL(t *testing.T) {
 	// A set key must not cross the network unencrypted — same rule as the
 	// other keyed providers. Keyless mlx accepts any base_url.
@@ -1121,6 +1138,8 @@ func TestMLXProvider_serverError(t *testing.T) {
 	}
 }
 
+// @openspec providers#reasoning-model
+//
 // TestOpenAIProvider_streamsReasoningSeparately covers a reasoning model served
 // over the OpenAI-compatible API. mlx_lm.server puts the thinking in
 // `reasoning` and other servers in `reasoning_content`; either way it is not

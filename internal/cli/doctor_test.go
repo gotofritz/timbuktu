@@ -21,6 +21,7 @@ import (
 
 // ── checkConfig ───────────────────────────────────────────────────────────────
 
+// @openspec health-check#healthy
 func TestCheckConfig_exists(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.yaml")
@@ -33,6 +34,7 @@ func TestCheckConfig_exists(t *testing.T) {
 	}
 }
 
+// @openspec health-check#bad-config
 func TestCheckConfig_missing(t *testing.T) {
 	msg, ok := cli.CheckConfig("/no/such/config.yaml")
 	if ok {
@@ -43,6 +45,7 @@ func TestCheckConfig_missing(t *testing.T) {
 	}
 }
 
+// @openspec health-check#bad-config
 func TestCheckConfig_invalidYAML(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "bad.yaml")
@@ -60,6 +63,7 @@ func TestCheckConfig_invalidYAML(t *testing.T) {
 
 // ── checkDB ───────────────────────────────────────────────────────────────────
 
+// @openspec health-check#healthy
 func TestCheckDB_opens(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "tbuk.sqlite")
@@ -69,6 +73,7 @@ func TestCheckDB_opens(t *testing.T) {
 	}
 }
 
+// @openspec health-check#bad-database
 func TestCheckDB_badPath(t *testing.T) {
 	// directory instead of file — Open will fail
 	dir := t.TempDir()
@@ -80,6 +85,7 @@ func TestCheckDB_badPath(t *testing.T) {
 
 // ── checkHTTP ─────────────────────────────────────────────────────────────────
 
+// @openspec health-check#server-up
 func TestCheckHTTP_healthy(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -92,6 +98,7 @@ func TestCheckHTTP_healthy(t *testing.T) {
 	}
 }
 
+// @openspec health-check#server-down
 func TestCheckHTTP_unreachable(t *testing.T) {
 	msg, ok := cli.CheckHTTP("http://127.0.0.1:19999", http.DefaultClient)
 	if ok {
@@ -102,6 +109,7 @@ func TestCheckHTTP_unreachable(t *testing.T) {
 	}
 }
 
+// @openspec health-check#server-down
 func TestCheckHTTP_serverError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusServiceUnavailable)
@@ -116,6 +124,7 @@ func TestCheckHTTP_serverError(t *testing.T) {
 
 // ── CheckLLMModel ─────────────────────────────────────────────────────────────
 
+// @openspec health-check#which-model-answers
 func TestCheckLLMModel_discoversFromServer(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/v1/models" {
@@ -134,6 +143,7 @@ func TestCheckLLMModel_discoversFromServer(t *testing.T) {
 	}
 }
 
+// @openspec health-check#which-model-answers
 func TestCheckLLMModel_fallsBackToConfig(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "not found", http.StatusNotFound)
@@ -146,6 +156,7 @@ func TestCheckLLMModel_fallsBackToConfig(t *testing.T) {
 	}
 }
 
+// @openspec health-check#which-model-answers
 func TestCheckLLMModel_emptyModels(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -162,6 +173,7 @@ func TestCheckLLMModel_emptyModels(t *testing.T) {
 
 // ── RunDoctor integration ─────────────────────────────────────────────────────
 
+// @openspec health-check#one-server-for-both
 func TestRunDoctor_sameURL(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -185,6 +197,7 @@ func TestRunDoctor_sameURL(t *testing.T) {
 	}
 }
 
+// @openspec health-check#two-servers
 func TestRunDoctor_differentURLs(t *testing.T) {
 	srvLLM := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -212,6 +225,7 @@ func TestRunDoctor_differentURLs(t *testing.T) {
 	}
 }
 
+// @openspec health-check#bad-config
 func TestRunDoctor_missingConfig(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -231,6 +245,8 @@ func TestRunDoctor_missingConfig(t *testing.T) {
 	}
 }
 
+// @openspec health-check#hosted-provider
+//
 // Hosted providers (claude/openai) must not be HTTP-probed: no /health or
 // /v1/models request, and the report says the API was not probed (P1-12).
 func TestRunDoctorTo_hostedProviderNotProbed(t *testing.T) {
@@ -264,6 +280,8 @@ func TestRunDoctorTo_hostedProviderNotProbed(t *testing.T) {
 	}
 }
 
+// @openspec health-check#embedding-server-down
+//
 // FTS5 health must be gated on DB health, not on the embedding server's
 // reachability. With a broken FTS index and a down embedder, the report must
 // still surface the FTS failure instead of printing a bogus ✓ (P1-12).
@@ -291,6 +309,8 @@ func TestRunDoctorTo_fts5CheckedWhenEmbedderDown(t *testing.T) {
 	}
 }
 
+// @openspec health-check#no-search-text
+//
 // A knowledge base built before chunks.search_text existed still opens and
 // still answers queries, but every ingest into it fails on the missing column.
 // Doctor has to say so, and name the script that fixes it (issue #138).
@@ -315,6 +335,7 @@ func TestRunDoctorTo_reportsMissingSearchTextColumn(t *testing.T) {
 	}
 }
 
+// @openspec health-check#no-search-text
 func TestRunDoctorTo_searchTextColumnPresent(t *testing.T) {
 	dir := t.TempDir()
 	dbPath := filepath.Join(dir, "tbuk.sqlite")
@@ -332,6 +353,8 @@ func TestRunDoctorTo_searchTextColumnPresent(t *testing.T) {
 	}
 }
 
+// @openspec health-check#old-tokenizer
+//
 // A knowledge base whose index predates issue #136 searches without error, but
 // '_' and '-' are separators in it, so an exact term, an exclusion and a phrase
 // all collapse to the same bag of words. Nothing fails; the answers are just
@@ -357,6 +380,8 @@ func TestRunDoctorTo_reportsStaleTokenizer(t *testing.T) {
 	}
 }
 
+// @openspec health-check#old-tokenizer
+//
 // The shape issue #136 left behind: '-' a token character as well, which locks
 // ordinary hyphenated English into one term, so the words it is made of stop
 // reaching it (issue #143). Nothing errors here either, so doctor names the
@@ -382,6 +407,7 @@ func TestRunDoctorTo_reportsHyphenTokenizer(t *testing.T) {
 	}
 }
 
+// @openspec health-check#old-tokenizer
 func TestRunDoctorTo_currentTokenizerNeedsNoScript(t *testing.T) {
 	dir := t.TempDir()
 	dbPath := filepath.Join(dir, "tbuk.sqlite")
@@ -491,6 +517,7 @@ func seedEmbeddedChunk(t *testing.T, path string, dim int) {
 	}
 }
 
+// @openspec health-check#same-dimension
 func TestCheckEmbeddingDimension_matches(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "tbuk.sqlite")
 	seedDB(t, dbPath)
@@ -502,6 +529,7 @@ func TestCheckEmbeddingDimension_matches(t *testing.T) {
 	}
 }
 
+// @openspec health-check#other-dimension
 func TestCheckEmbeddingDimension_mismatch(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "tbuk.sqlite")
 	seedDB(t, dbPath)
@@ -516,6 +544,7 @@ func TestCheckEmbeddingDimension_mismatch(t *testing.T) {
 	}
 }
 
+// @openspec health-check#same-dimension
 func TestCheckEmbeddingDimension_noEmbeddings(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "tbuk.sqlite")
 	seedDB(t, dbPath)
@@ -559,6 +588,8 @@ func ftsLineFailed(out string) bool {
 	return false
 }
 
+// @openspec health-check#server-up
+//
 // MLX servers (mlx_lm.server & co.) have no /health endpoint; the status
 // probe for provider "mlx" must hit /v1/models — the one endpoint every
 // OpenAI-compatible server exposes. llama keeps its /health probe.
@@ -614,6 +645,7 @@ func TestRunDoctorTo_mlxProbesModelsNotHealth(t *testing.T) {
 	}
 }
 
+// @openspec health-check#server-up
 func TestRunDoctorTo_llamaStillProbesHealth(t *testing.T) {
 	var mu sync.Mutex
 	var paths []string
@@ -675,6 +707,8 @@ func writeTemplateAt(t *testing.T, root, name, manifest string) {
 	}
 }
 
+// @openspec health-check#context-budget
+//
 // The window and what it leaves for the prompt are the two numbers that decide
 // whether an ask gets trimmed, so doctor reports both.
 func TestRunDoctorTo_reportsContextBudget(t *testing.T) {
@@ -701,6 +735,7 @@ func TestRunDoctorTo_reportsContextBudget(t *testing.T) {
 	}
 }
 
+// @openspec health-check#guard-off
 func TestRunDoctorTo_reportsContextGuardOff(t *testing.T) {
 	cfg := config.Defaults()
 	cfg.Database.Path = filepath.Join(t.TempDir(), "tbuk.sqlite")
@@ -718,6 +753,8 @@ func TestRunDoctorTo_reportsContextGuardOff(t *testing.T) {
 	}
 }
 
+// @openspec health-check#no-room-for-a-prompt
+//
 // A template whose own output budget swallows the window can never produce a
 // prompt that fits, so name it before the first ask fails.
 func TestRunDoctorTo_flagsTemplateWithNoPromptRoom(t *testing.T) {
@@ -748,6 +785,7 @@ func TestRunDoctorTo_flagsTemplateWithNoPromptRoom(t *testing.T) {
 	}
 }
 
+// @openspec health-check#context-budget
 func TestRunDoctorTo_templateBudgetsOK(t *testing.T) {
 	promptRoot := t.TempDir()
 	writeTemplateAt(t, promptRoot, "qa", "name: qa\nmax_tokens: 2048\n")
@@ -769,6 +807,8 @@ func TestRunDoctorTo_templateBudgetsOK(t *testing.T) {
 
 // ── query planning (#159) ────────────────────────────────────────────────────
 
+// @openspec health-check#extra-model-calls
+//
 // `condense` spends a model call on every ask that runs under it, so which
 // templates carry it is worth hearing before the token bill says so.
 func TestRunDoctorTo_namesTemplatesThatCondense(t *testing.T) {
@@ -795,6 +835,8 @@ func TestRunDoctorTo_namesTemplatesThatCondense(t *testing.T) {
 	}
 }
 
+// @openspec health-check#extra-model-calls
+//
 // An expanding template is a model call plus N extra searches on every ask, so
 // doctor names the templates that do it and how many wordings each asks for.
 func TestRunDoctorTo_namesTemplatesThatExpand(t *testing.T) {
@@ -820,6 +862,8 @@ func TestRunDoctorTo_namesTemplatesThatExpand(t *testing.T) {
 	}
 }
 
+// @openspec health-check#no-extra-calls
+//
 // Expansion is off unless a template asks for it, and the line says so rather
 // than going quiet — "no line" and "no expansion" would look the same.
 func TestRunDoctorTo_reportsNoExpansion(t *testing.T) {
@@ -841,6 +885,8 @@ func TestRunDoctorTo_reportsNoExpansion(t *testing.T) {
 	}
 }
 
+// @openspec health-check#no-extra-calls
+//
 // The common case is every template on the deterministic default, and the line
 // says so rather than going quiet and leaving it to be inferred.
 func TestRunDoctorTo_reportsTheDefaultPlanner(t *testing.T) {
@@ -886,6 +932,7 @@ func seedChunkTexts(t *testing.T, path string, texts ...string) {
 	}
 }
 
+// @openspec health-check#chunks-that-fit
 func TestCheckChunkBudget_withinBudget(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "tbuk.sqlite")
 	seedDB(t, dbPath)
@@ -897,6 +944,8 @@ func TestCheckChunkBudget_withinBudget(t *testing.T) {
 	}
 }
 
+// @openspec health-check#chunks-too-long
+//
 // An index built under the byte estimator holds CJK chunks of Size*4 *bytes* —
 // far more than Size tokens once they are measured per rune. That is what makes
 // llama.cpp answer HTTP 500, and nothing else in the report would say so.
@@ -921,6 +970,7 @@ func TestCheckChunkBudget_flagsChunksIndexedUnderByteEstimator(t *testing.T) {
 	}
 }
 
+// @openspec health-check#chunks-too-long
 func TestCheckChunkBudget_pluralisesSeveralOffenders(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "tbuk.sqlite")
 	seedDB(t, dbPath)
@@ -935,6 +985,7 @@ func TestCheckChunkBudget_pluralisesSeveralOffenders(t *testing.T) {
 	}
 }
 
+// @openspec health-check#chunks-that-fit
 func TestCheckChunkBudget_emptyKnowledgeBase(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "tbuk.sqlite")
 	seedDB(t, dbPath)
@@ -952,6 +1003,7 @@ func TestCheckChunkBudget_unreadableDB(t *testing.T) {
 	}
 }
 
+// @openspec health-check#chunks-too-long
 func TestRunDoctorTo_reportsChunkingSection(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "tbuk.sqlite")
 	seedDB(t, dbPath)
@@ -976,6 +1028,8 @@ func TestRunDoctorTo_reportsChunkingSection(t *testing.T) {
 
 // ── checkHome ─────────────────────────────────────────────────────────────────
 
+// @openspec health-check#home-folder-found
+//
 // The default data root hangs off the user's home directory, which is $HOME on
 // Unix and %USERPROFILE% on Windows. Reporting the resolved directory is what
 // tells a user on either platform where `tbuk init` actually put things.
@@ -992,6 +1046,8 @@ func TestCheckHome_reportsResolvedDirectory(t *testing.T) {
 	}
 }
 
+// @openspec health-check#no-home-folder
+//
 // With no home directory to resolve, config.DefaultRoot falls back to a
 // relative ".tbuk" — so the knowledge base follows the working directory.
 // Nothing else in the report would say so.
@@ -1008,6 +1064,8 @@ func TestCheckHome_flagsFallback(t *testing.T) {
 	}
 }
 
+// @openspec health-check#home-folder-found
+//
 // A path-keyed store behaves differently per OS, so a bug report needs to say
 // which one it came from — and where the default root resolved to there.
 func TestRunDoctor_reportsPlatform(t *testing.T) {
@@ -1027,6 +1085,8 @@ func TestRunDoctor_reportsPlatform(t *testing.T) {
 	}
 }
 
+// @openspec health-check#no-thread-tables
+//
 // A knowledge base built before conversation threads existed opens, ingests and
 // searches fine — only `tbuk ask --session` fails on it — so doctor has to say
 // so and name the script that adds the tables (#157).
@@ -1051,6 +1111,8 @@ func TestRunDoctorTo_reportsMissingSessionTables(t *testing.T) {
 	}
 }
 
+// @openspec health-check#healthy
+//
 // With the tables in place the line reports how many threads the knowledge base
 // holds, so a forgotten thread is visible before it is replayed into a prompt.
 func TestRunDoctorTo_countsSessions(t *testing.T) {
@@ -1097,6 +1159,8 @@ func dropSessionTables(t *testing.T, path string) {
 	_ = db.Close()
 }
 
+// @openspec health-check#no-address-in-the-config
+//
 // An empty base_url is not "no server" — every provider factory resolves it to
 // a default, so the runtime happily talks to localhost while doctor probed the
 // empty string and called a working server unreachable. A health check that
@@ -1127,6 +1191,8 @@ func TestRunDoctorTo_resolvesAnEmptyBaseURL(t *testing.T) {
 	t.Errorf("doctor probed the empty base URL instead of the resolved default:\n%s", got)
 }
 
+// @openspec health-check#one-server-for-both
+//
 // The embedding line said "✓ same server as LLM" while the LLM line said ✗.
 // Both cannot be true, and the ✓ is the one that misleads.
 func TestRunDoctorTo_sharedServerCarriesTheLLMStatus(t *testing.T) {

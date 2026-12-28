@@ -114,6 +114,7 @@ func (f *reindexFixture) chunkDim(t *testing.T, docID int64) int {
 	return len(got[0].Embedding)
 }
 
+// @openspec reindexing#arguments
 func TestReindexCommand_rejectsArgs(t *testing.T) {
 	if err := runCLI("reindex", "some-path"); err == nil {
 		t.Fatal("expected error: reindex takes no arguments")
@@ -136,6 +137,8 @@ func TestReindexCommand_exposesFlags(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#new-model
+//
 // The motivating scenario: every document is re-embedded at the local config's
 // dimension, reading from raw/.
 func TestRunReindex_reEmbedsEveryDocument(t *testing.T) {
@@ -162,6 +165,8 @@ func TestRunReindex_reEmbedsEveryDocument(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#one-fails
+//
 // One unresolvable document is reported and the rest still run (decision 4).
 func TestRunReindex_perDocumentFailureDoesNotStopTheRun(t *testing.T) {
 	f := newReindexFixture(t, 8)
@@ -193,6 +198,8 @@ func TestRunReindex_perDocumentFailureDoesNotStopTheRun(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#dry-run
+//
 // --dry-run reports the resolved source for each document and spends nothing.
 func TestRunReindex_dryRunWritesNothing(t *testing.T) {
 	f := newReindexFixture(t, 8)
@@ -219,6 +226,8 @@ func TestRunReindex_dryRunWritesNothing(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#another-archive
+//
 // --source-dir resolves the content-addressed copies from another raw archive.
 func TestRunReindex_sourceDirOverride(t *testing.T) {
 	f := newReindexFixture(t, 8)
@@ -239,6 +248,8 @@ func TestRunReindex_sourceDirOverride(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#empty-knowledge-base
+//
 // An empty knowledge base says so rather than printing an empty summary.
 func TestRunReindex_emptyKnowledgeBase(t *testing.T) {
 	f := newReindexFixture(t, 8)
@@ -252,6 +263,8 @@ func TestRunReindex_emptyKnowledgeBase(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#one-fails
+//
 // A run with real per-document errors exits non-zero, like a directory ingest.
 func TestRunReindex_errorsFailTheRun(t *testing.T) {
 	f := newReindexFixture(t, 8)
@@ -286,6 +299,8 @@ func TestRunReindex_listFailureIsFatal(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#new-model
+//
 // End to end through cobra: a real config, a real raw archive, and a knowledge
 // base whose stored vectors are at the wrong dimension.
 func TestReindexCommand_endToEnd(t *testing.T) {
@@ -324,6 +339,8 @@ func TestReindexCommand_endToEnd(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#default
+//
 // The point of a run is the summary and anything that went wrong. A line per
 // document buries a single missing one under everything that worked.
 func TestRunReindex_quietByDefault(t *testing.T) {
@@ -349,6 +366,7 @@ func TestRunReindex_quietByDefault(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#verbose
 func TestRunReindex_verboseListsEveryDocument(t *testing.T) {
 	f := newReindexFixture(t, 8)
 	f.seedDoc(t, "/gone/a.md", "sha-a", 4, true)
@@ -362,6 +380,8 @@ func TestRunReindex_verboseListsEveryDocument(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#dry-run
+//
 // A dry run exists to show what would happen, so it lists regardless.
 func TestRunReindex_dryRunListsWithoutVerbose(t *testing.T) {
 	f := newReindexFixture(t, 8)
@@ -377,6 +397,8 @@ func TestRunReindex_dryRunListsWithoutVerbose(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#default
+//
 // Failures go to stderr whatever the verbosity: they are the reason to look.
 func TestRunReindex_errorsAlwaysReported(t *testing.T) {
 	f := newReindexFixture(t, 8)

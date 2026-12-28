@@ -33,6 +33,7 @@ func condenseRun() eval.Run {
 	return eval.Run{Mode: "hybrid", TopK: 5, Rewrite: "condense", Embedding: "mlx/e", LLM: "mlx/m", Host: "box"}
 }
 
+// @openspec evaluation#one-run
 func TestNewSpreadNeedsTwoRuns(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -65,6 +66,7 @@ func TestNewSpreadRejectsDifferentSets(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#three-runs
 func TestNewSpreadSummarisesEachMetric(t *testing.T) {
 	t.Parallel()
 	// Three runs over two cases: hit 0.0, 0.5, 1.0.
@@ -123,6 +125,7 @@ func TestNewSpreadReportsIdenticalRunsAsStable(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#case-that-moved
 func TestNewSpreadNamesTheCasesThatMoved(t *testing.T) {
 	t.Parallel()
 	// Case "a" is steady; case "b" flips. One case moving is what an average
@@ -196,6 +199,7 @@ func TestNewSpreadWarnsOnDegradedRuns(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#three-runs
 func TestSpreadWriteText(t *testing.T) {
 	t.Parallel()
 	s, err := eval.NewSpread([]eval.Report{

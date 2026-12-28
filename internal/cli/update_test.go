@@ -52,6 +52,7 @@ func TestUpdateCommand_nonExistentFile(t *testing.T) {
 	}
 }
 
+// @openspec document-management#a-folder
 func TestRunUpdate_directoryGivesClearError(t *testing.T) {
 	dir := t.TempDir()
 
@@ -66,6 +67,7 @@ func TestRunUpdate_directoryGivesClearError(t *testing.T) {
 	}
 }
 
+// @openspec document-management#unchanged
 func TestRunUpdate_unchanged(t *testing.T) {
 	sqlDB := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(sqlDB)
@@ -105,6 +107,7 @@ func TestRunUpdate_unchanged(t *testing.T) {
 	}
 }
 
+// @openspec document-management#changed
 func TestRunUpdate_changed(t *testing.T) {
 	sqlDB := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(sqlDB)
@@ -149,6 +152,7 @@ func TestRunUpdate_changed(t *testing.T) {
 	}
 }
 
+// @openspec document-management#forced
 func TestRunUpdate_force(t *testing.T) {
 	sqlDB := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(sqlDB)

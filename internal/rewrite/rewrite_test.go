@@ -18,6 +18,8 @@ func thread(questions ...string) []conversation.Turn {
 	return out
 }
 
+// @openspec query-planning#follow-up-question
+//
 // `and maps?` retrieved on its own reaches nothing; folded together with the
 // turn before it, the words `slices grow` are still in the query, so it reaches
 // Go's maps rather than the previous answer's chunks (D5).

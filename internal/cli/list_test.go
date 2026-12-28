@@ -40,6 +40,7 @@ func seedListDB(t *testing.T) *storage.DB {
 	return db
 }
 
+// @openspec document-management#as-text
 func TestRunList_text(t *testing.T) {
 	db := seedListDB(t)
 	var buf bytes.Buffer
@@ -58,6 +59,7 @@ func TestRunList_text(t *testing.T) {
 	}
 }
 
+// @openspec document-management#as-json
 func TestRunList_json(t *testing.T) {
 	db := seedListDB(t)
 	var buf bytes.Buffer
@@ -83,6 +85,7 @@ func TestRunList_json(t *testing.T) {
 	}
 }
 
+// @openspec document-management#with-a-limit
 func TestRunList_limit(t *testing.T) {
 	db := seedListDB(t)
 	var buf bytes.Buffer
@@ -98,6 +101,7 @@ func TestRunList_limit(t *testing.T) {
 	}
 }
 
+// @openspec document-management#listing#empty
 func TestRunList_empty(t *testing.T) {
 	db, err := storage.Open(":memory:")
 	if err != nil {
@@ -113,6 +117,7 @@ func TestRunList_empty(t *testing.T) {
 	}
 }
 
+// @openspec document-management#unknown-format
 func TestListCommand_badFormat(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)

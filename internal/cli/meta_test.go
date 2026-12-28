@@ -11,6 +11,7 @@ import (
 	"github.com/gotofritz/timbuktu/internal/storage"
 )
 
+// @openspec metadata#with-metadata
 func TestMetaCommands_endToEnd(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -44,6 +45,7 @@ func TestMetaCommands_endToEnd(t *testing.T) {
 	}
 }
 
+// @openspec metadata#setting#several-pairs
 func TestRunMetaSet_and_List(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -78,6 +80,7 @@ func TestRunMetaSet_and_List(t *testing.T) {
 	}
 }
 
+// @openspec metadata#one-wrong-pair
 func TestRunMetaSet_invalidPair(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -96,6 +99,7 @@ func TestRunMetaSet_invalidPair(t *testing.T) {
 	}
 }
 
+// @openspec metadata#unknown-document
 func TestRunMetaSet_docNotFound(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -108,6 +112,7 @@ func TestRunMetaSet_docNotFound(t *testing.T) {
 	}
 }
 
+// @openspec metadata#unknown-document
 func TestRunMetaList_docNotFound(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -120,6 +125,7 @@ func TestRunMetaList_docNotFound(t *testing.T) {
 	}
 }
 
+// @openspec metadata#without
 func TestRunMetaList_empty(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -140,6 +146,8 @@ func TestRunMetaList_empty(t *testing.T) {
 	}
 }
 
+// @openspec metadata#with-metadata
+//
 // meta set/list must normalize the path argument like ingest/update/delete,
 // so a document ingested via an absolute path is found via a relative spelling.
 func TestRunMetaSet_and_List_normalizePath(t *testing.T) {
@@ -225,6 +233,8 @@ func seedMetaDoc(t *testing.T, docs *storage.DocumentRepo, path string) *storage
 	return doc
 }
 
+// @openspec metadata#same-key-twice
+//
 // Metadata holds one value per key, so a repeated key silently threw the first
 // value away — while the output confirmed both as set.
 func TestRunMetaSet_rejectsARepeatedKey(t *testing.T) {
@@ -250,6 +260,8 @@ func TestRunMetaSet_rejectsARepeatedKey(t *testing.T) {
 	}
 }
 
+// @openspec metadata#one-wrong-pair
+//
 // A bad pair anywhere rejects the lot: applying the pairs before it and then
 // failing leaves the document half-updated with no way to tell.
 func TestRunMetaSet_writesNothingWhenALaterPairIsInvalid(t *testing.T) {
@@ -272,6 +284,8 @@ func TestRunMetaSet_writesNothingWhenALaterPairIsInvalid(t *testing.T) {
 	}
 }
 
+// @openspec metadata#setting#several-pairs
+//
 // Distinct keys are unaffected.
 func TestRunMetaSet_multipleDistinctKeys(t *testing.T) {
 	db := openMemoryDB(t)

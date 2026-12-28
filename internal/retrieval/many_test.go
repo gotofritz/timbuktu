@@ -40,6 +40,8 @@ func chunkIDs(chunks []retrieval.RetrievedChunk) []int64 {
 	return out
 }
 
+// @openspec query-planning#several
+//
 // The point of expansion: a chunk that several paraphrases agree on outranks a
 // chunk only one of them found.
 func TestRetrieveMany_fusesTheQueries(t *testing.T) {
@@ -63,6 +65,8 @@ func TestRetrieveMany_fusesTheQueries(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#several
+//
 // A chunk several queries return is one chunk in the prompt, not one per query:
 // the same passage pasted three times spends the context window on nothing.
 func TestRetrieveMany_deduplicatesByChunkID(t *testing.T) {
@@ -81,6 +85,8 @@ func TestRetrieveMany_deduplicatesByChunkID(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#one
+//
 // Parity: one query through RetrieveMany is the single-shot Retrieve, scores
 // and all. Everything that already calls Retrieve has to keep getting exactly
 // what it got, or "expansion is off by default" would not be true.

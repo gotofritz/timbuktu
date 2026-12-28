@@ -15,6 +15,7 @@ import (
 
 // ── DetectMIME ────────────────────────────────────────────────────────────────
 
+// @openspec text-extraction#known-type
 func TestDetectMIME(t *testing.T) {
 	tests := []struct {
 		path string
@@ -40,6 +41,7 @@ func TestDetectMIME(t *testing.T) {
 
 // ── NewExtractor ──────────────────────────────────────────────────────────────
 
+// @openspec text-extraction#unknown-type
 func TestNewExtractor_unknown_mime(t *testing.T) {
 	_, err := preprocess.NewExtractor("application/unknown")
 	if err == nil {
@@ -49,6 +51,7 @@ func TestNewExtractor_unknown_mime(t *testing.T) {
 
 // ── MarkdownExtractor ─────────────────────────────────────────────────────────
 
+// @openspec text-extraction#frontmatter
 func TestMarkdownExtractor_strips_frontmatter(t *testing.T) {
 	input := "---\ntitle: Test\nauthor: Alice\n---\n\nHello world."
 	got := mustExtract(t, "text/markdown", input)
@@ -60,6 +63,8 @@ func TestMarkdownExtractor_strips_frontmatter(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#code
+//
 // The fence is the only mark saying which bytes are code. Search text is
 // derived from a chunk downstream (internal/searchtext), and without the fence
 // it cannot tell a poll loop from a paragraph — so extraction keeps the marker
@@ -78,6 +83,7 @@ func TestMarkdownExtractor_keeps_code_fence_markers(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#emphasis
 func TestMarkdownExtractor_strips_inline_markup(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -99,6 +105,8 @@ func TestMarkdownExtractor_strips_inline_markup(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#names-with-punctuation
+//
 // Software notes are full of terms whose punctuation is the term:
 // main_consumption, __init__, check-ci. Markdown's inline markup rules must not
 // eat them — the old `_(.+?)_` italic pass welded two snake_case identifiers
@@ -160,6 +168,8 @@ func TestMarkdownExtractor_preserves_punctuation_in_terms(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#emphasis
+//
 // Protecting terms must not cost emphasis stripping: an underscore that sits at
 // a word boundary is still markup.
 func TestMarkdownExtractor_still_strips_underscore_emphasis(t *testing.T) {
@@ -183,6 +193,8 @@ func TestMarkdownExtractor_still_strips_underscore_emphasis(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#names-with-punctuation
+//
 // A whole note rather than one construct: the segments a document is cut into
 // have to come back together with its spacing intact.
 func TestMarkdownExtractor_document_round_trip(t *testing.T) {
@@ -206,6 +218,7 @@ func TestMarkdownExtractor_document_round_trip(t *testing.T) {
 
 // ── HTMLExtractor ─────────────────────────────────────────────────────────────
 
+// @openspec text-extraction#a-page
 func TestHTMLExtractor_strips_tags(t *testing.T) {
 	input := "<h1>Hello</h1><p>World</p>"
 	got := mustExtract(t, "text/html", input)
@@ -217,6 +230,7 @@ func TestHTMLExtractor_strips_tags(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#a-page
 func TestHTMLExtractor_decodes_entities(t *testing.T) {
 	input := "<p>Hello &amp; World &lt;3&gt;</p>"
 	got := mustExtract(t, "text/html", input)
@@ -230,6 +244,7 @@ func TestHTMLExtractor_decodes_entities(t *testing.T) {
 
 // ── PlainTextExtractor ────────────────────────────────────────────────────────
 
+// @openspec text-extraction#known-type
 func TestPlainTextExtractor_passthrough(t *testing.T) {
 	input := "Hello, world!\nLine two."
 	got := mustExtract(t, "text/plain", input)
@@ -240,6 +255,7 @@ func TestPlainTextExtractor_passthrough(t *testing.T) {
 
 // ── PDFExtractor ──────────────────────────────────────────────────────────────
 
+// @openspec text-extraction#known-type
 func TestPDFExtractor_extracts_text(t *testing.T) {
 	data, err := os.ReadFile("testdata/sample.pdf")
 	if err != nil {
@@ -301,6 +317,7 @@ func TestHashFile_known_file(t *testing.T) {
 
 // ── Extract ───────────────────────────────────────────────────────────────────
 
+// @openspec text-extraction#known-type
 func TestExtract_markdown(t *testing.T) {
 	f, err := os.CreateTemp(t.TempDir(), "*.md")
 	if err != nil {
@@ -324,6 +341,7 @@ func TestExtract_markdown(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#unknown-type
 func TestExtract_unknownMIME(t *testing.T) {
 	f, err := os.CreateTemp(t.TempDir(), "*.xyz")
 	if err != nil {
@@ -361,6 +379,7 @@ func TestExtractToFile_savesText(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#saving
 func TestExtractToFile_filenameIsSHA256(t *testing.T) {
 	src, err := os.CreateTemp(t.TempDir(), "*.txt")
 	if err != nil {
@@ -387,6 +406,7 @@ func TestExtractToFile_filenameIsSHA256(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#no-folder-yet
 func TestExtractToFile_createsOutputDir(t *testing.T) {
 	src, err := os.CreateTemp(t.TempDir(), "*.txt")
 	if err != nil {
@@ -411,6 +431,7 @@ func TestHashFile_missing(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#missing-file
 func TestExtract_missingFile(t *testing.T) {
 	// Unknown extension resolves to a known MIME, but the file is absent, so
 	// HashFile must surface the error.
@@ -459,6 +480,8 @@ func mustExtract(t *testing.T, mime, content string) string {
 	return out
 }
 
+// @openspec text-extraction#saving
+//
 // The cache name carries the extractor version, so improving an extractor stops
 // the old text from being reused for content that has not changed.
 func TestCacheName_carriesTheExtractorVersion(t *testing.T) {
@@ -474,6 +497,8 @@ func TestCacheName_carriesTheExtractorVersion(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#older-text
+//
 // Text cached by an earlier version is still findable: it is worse than
 // re-extracting, but better than a document that cannot be read at all.
 func TestOlderCacheNames_includesTheUnversionedName(t *testing.T) {
@@ -495,6 +520,7 @@ func TestOlderCacheNames_includesTheUnversionedName(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#saving
 func TestExtractToFile_writesTheVersionedName(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "doc.md")

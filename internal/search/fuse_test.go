@@ -22,6 +22,8 @@ func ids(results []search.SearchResult) []int64 {
 	return out
 }
 
+// @openspec search#by-both
+//
 // The whole point of RRF: agreement across lists beats a high rank in one of
 // them. A chunk every query found ranks above a chunk only one query found,
 // however well that one query ranked it.
@@ -91,6 +93,8 @@ func TestFuseRRF(t *testing.T) {
 	}
 }
 
+// @openspec search#same-search-again
+//
 // Ties are broken by chunk id rather than by map iteration order, so the same
 // inputs fuse to the same list every time — a ranked result that reshuffles
 // between identical runs is unreviewable, and TopK would truncate it
@@ -146,6 +150,8 @@ func TestFuseRRF_carriesTheResultThrough(t *testing.T) {
 	}
 }
 
+// @openspec search#by-both
+//
 // Parity for the extraction: Hybrid's ranking is FuseRRF over its two legs, so
 // the fused order of the same legs is the order Hybrid returns. A refactor of
 // ranked output needs an equality bar, not a plausibility argument.

@@ -50,6 +50,7 @@ func TestNewReport_aggregatesAndTimes(t *testing.T) {
 	almost(t, "p95", r.Latency.P95MS, 30)
 }
 
+// @openspec evaluation#time
 func TestNewReport_latencyPercentiles(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -85,6 +86,7 @@ func TestNewReport_noCases(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#settings-and-models
 func TestReportWriteJSON(t *testing.T) {
 	r := eval.NewReport("go-docs", sampleRun(), []eval.CaseResult{caseResult("a", 1, 1, 10, 2)})
 	var sb strings.Builder
@@ -109,6 +111,7 @@ func TestReportWriteJSON(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#settings-and-models
 func TestReportWriteText(t *testing.T) {
 	cases := []eval.CaseResult{caseResult("slices-growth", 1, 1, 10, 2), caseResult("maps", 0, 0, 30, 2)}
 	r := eval.NewReport("go-docs", sampleRun(), cases)
@@ -152,6 +155,7 @@ func TestReportWriteText_precisionCeilingFootnote(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#same-set
 func TestDiff(t *testing.T) {
 	baseline := eval.NewReport("go-docs", sampleRun(), []eval.CaseResult{
 		caseResult("a", 0, 0, 20, 2),
@@ -188,6 +192,7 @@ func TestDiff(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#same-set
 func TestDiff_identicalIsAllZeroes(t *testing.T) {
 	r := eval.NewReport("go-docs", sampleRun(), []eval.CaseResult{caseResult("a", 1, 1, 10, 2)})
 	d, err := eval.Diff(r, r)
@@ -202,6 +207,7 @@ func TestDiff_identicalIsAllZeroes(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#other-set
 func TestDiff_mismatchedSetIsAnError(t *testing.T) {
 	a := eval.NewReport("go-docs", sampleRun(), []eval.CaseResult{caseResult("a", 1, 1, 10, 2)})
 	b := eval.NewReport("ops", sampleRun(), []eval.CaseResult{caseResult("a", 1, 1, 10, 2)})
@@ -211,6 +217,7 @@ func TestDiff_mismatchedSetIsAnError(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#other-model-or-machine
 func TestDiff_warnings(t *testing.T) {
 	base := sampleRun()
 	changed := sampleRun()
@@ -549,6 +556,7 @@ func TestReportWriteJSON_roundTripsGeneration(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#same-set
 func TestDiff_generationDeltas(t *testing.T) {
 	run := sampleRun()
 	run.Stage = "both"
@@ -595,6 +603,7 @@ func TestDiff_generationOnOneSideOnlyWarns(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#other-model-or-machine
 func TestDiff_judgeChangeWarns(t *testing.T) {
 	base, cur := sampleRun(), sampleRun()
 	base.Judge, cur.Judge = "llama/llama3", "openai/gpt-4o"
@@ -654,6 +663,8 @@ func TestReportWriteText_skippedCountIsOverEveryCaseConsidered(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#other-model-or-machine
+//
 // TestDiff_warnsWhenTheHostChanged covers D10: latency is the noisiest number
 // in the report, it moves with the machine as much as with the code, and a
 // baseline recorded somewhere else has to say so next to the latency deltas
@@ -696,6 +707,8 @@ func TestDiff_sameHostIsNotAWarning(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#rewrite-failed
+//
 // TestNewReport_countsDegradedCases covers the harness's own honesty problem.
 // A query planner that falls back rather than failing produces a report that
 // looks exactly like one where it worked, so the count of cases it degraded on

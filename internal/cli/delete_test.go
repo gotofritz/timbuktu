@@ -20,6 +20,7 @@ func TestDeleteCommand_missingArg(t *testing.T) {
 	}
 }
 
+// @openspec document-management#not-there
 func TestDeleteCommand_notFoundWithConfig(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -33,6 +34,7 @@ func TestDeleteCommand_notFoundWithConfig(t *testing.T) {
 	}
 }
 
+// @openspec document-management#confirmed
 func TestConfirmYes(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -63,6 +65,7 @@ func TestConfirmYes(t *testing.T) {
 	}
 }
 
+// @openspec document-management#confirmed
 func TestRunDelete_found(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -94,6 +97,7 @@ func TestRunDelete_found(t *testing.T) {
 	}
 }
 
+// @openspec document-management#not-there
 func TestRunDelete_notFound(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -106,6 +110,8 @@ func TestRunDelete_notFound(t *testing.T) {
 	}
 }
 
+// @openspec document-management#database-error
+//
 // A real DB error must not be reported as "document not found" (P1-10).
 func TestRunDelete_dbError_notReportedAsNotFound(t *testing.T) {
 	db := openMemoryDB(t)
@@ -123,6 +129,8 @@ func TestRunDelete_dbError_notReportedAsNotFound(t *testing.T) {
 	}
 }
 
+// @openspec document-management#extracted-text
+//
 // Deleting a document must also remove its extracted-text cache file
 // (extractedDir/<sha>.txt), which was previously left behind forever (P1-12).
 func TestRunDelete_removesExtractedCacheFile(t *testing.T) {
@@ -152,6 +160,8 @@ func TestRunDelete_removesExtractedCacheFile(t *testing.T) {
 	}
 }
 
+// @openspec document-management#extracted-text
+//
 // A missing cache file must not turn delete into an error (best-effort cleanup).
 func TestRunDelete_missingCacheFileIsNotAnError(t *testing.T) {
 	db := openMemoryDB(t)
@@ -169,6 +179,7 @@ func TestRunDelete_missingCacheFileIsNotAnError(t *testing.T) {
 	}
 }
 
+// @openspec document-management#confirmed
 func TestRunDelete_showsChunkCount(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -202,6 +213,8 @@ func TestRunDelete_showsChunkCount(t *testing.T) {
 	}
 }
 
+// @openspec document-management#extracted-text
+//
 // Deleting a document clears its extracted text under every extractor version,
 // not only the current one, so nothing is left behind to be found later.
 func TestRunDelete_removesEveryCachedVersion(t *testing.T) {

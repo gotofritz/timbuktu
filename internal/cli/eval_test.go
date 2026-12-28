@@ -55,6 +55,7 @@ cases:
       - path: go/maps.md
 `
 
+// @openspec evaluation#the-search
 func TestRunEval_scoresEveryCase(t *testing.T) {
 	var seen [][]string
 	set := evalSet(t, twoCaseSet)
@@ -92,6 +93,7 @@ func TestRunEval_scoresEveryCase(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#case-with-one-half
 func TestRunEval_skipsCasesWithNothingToScore(t *testing.T) {
 	// A generation-only case has no labels: scoring its retrieval is a question
 	// with no answer, so it is skipped rather than counted as a zero that would
@@ -130,6 +132,7 @@ cases:
 	}
 }
 
+// @openspec evaluation#ceiling
 func TestRunEval_goldQueryIsTheCeiling(t *testing.T) {
 	set := evalSet(t, `
 version: 1
@@ -197,6 +200,7 @@ cases:
 	}
 }
 
+// @openspec evaluation#one-case
 func TestRunEval_caseFilter(t *testing.T) {
 	set := evalSet(t, twoCaseSet)
 	var seen [][]string
@@ -259,6 +263,7 @@ func TestRunEval_recordsLatency(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#a-good-set
 func TestResolveSetPaths(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, filepath.Join(dir, "go-docs.yaml"), "version: 1\n")
@@ -340,6 +345,7 @@ func TestResolveSetPaths(t *testing.T) {
 	})
 }
 
+// @openspec evaluation#settings-and-models
 func TestEvalOutput(t *testing.T) {
 	report := eval.NewReport("go-docs", eval.Run{Mode: "hybrid", TopK: 5},
 		[]eval.CaseResult{{ID: "a", Query: "q", Metrics: eval.Score(
@@ -412,6 +418,7 @@ func TestEvalOutput(t *testing.T) {
 	})
 }
 
+// @openspec health-check#sets-of-the-knowledge-base
 func TestCheckEvalSets(t *testing.T) {
 	t.Run("no directory configured", func(t *testing.T) {
 		msg, status, sets := cli.CheckEvalSets("")
@@ -470,6 +477,7 @@ func TestCheckEvalSets(t *testing.T) {
 	})
 }
 
+// @openspec health-check#a-label-names-nothing
 func TestCheckEvalLabels(t *testing.T) {
 	set := evalSet(t, `
 version: 1
@@ -550,6 +558,7 @@ func fixedAnswer(text string) cli.AnswerFn {
 	}
 }
 
+// @openspec evaluation#the-answers
 func TestRunEval_generationStageScoresAnswers(t *testing.T) {
 	var seen [][]string
 	report, err := cli.RunEval(context.Background(), evalSet(t, genSet),
@@ -586,6 +595,7 @@ func TestRunEval_generationStageScoresAnswers(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#both
 func TestRunEval_bothStagesScoreBothHalves(t *testing.T) {
 	var seen [][]string
 	report, err := cli.RunEval(context.Background(), evalSet(t, genSet),
@@ -620,6 +630,7 @@ func TestRunEval_generationNeedsAnAnswerFunction(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#words-of-the-passages
 func TestRunEval_generationGroundsOnWhatReachedThePrompt(t *testing.T) {
 	// The context ladder can drop passages between retrieval and the prompt.
 	// Groundedness asks what the model could have read, so it has to score
@@ -695,6 +706,7 @@ cases:
 	}
 }
 
+// @openspec evaluation#sources
 func TestRunEval_unresolvedCitationsAreNamed(t *testing.T) {
 	set := evalSet(t, `
 version: 1
@@ -724,6 +736,8 @@ cases:
 	}
 }
 
+// @openspec evaluation#sources
+//
 // #174: under a template that never asked for citations, the filenames an
 // answer mentions are not scored as citations, and the report says so with a
 // dash rather than a rate over things nobody cited.
@@ -792,6 +806,7 @@ cases:
 	}
 }
 
+// @openspec evaluation#the-answers
 func TestEvalAnswerFn_rendersThePromptAskWouldAndReturnsTheAnswer(t *testing.T) {
 	tmpl := buildQATemplate(t)
 	var seen []llm.Message
@@ -844,6 +859,8 @@ func TestEvalAnswerFn_streamErrorFailsTheCase(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#settings-and-models
+//
 // TestRunEval_recordsTheHost covers D10: latency belongs to a machine, so the
 // report names the one that produced it without the caller having to.
 func TestRunEval_recordsTheHost(t *testing.T) {
@@ -859,6 +876,8 @@ func TestRunEval_recordsTheHost(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#rewrite-failed
+//
 // TestRunEval_recordsAQueryPlanThatFellBack is the end of the chain the
 // harness was missing: Condense degrades instead of failing, so without this
 // a sweep where the model timed out on every case still reports as a condense
@@ -894,6 +913,8 @@ func (p fallingBackPlanner) Queries(_ context.Context, _ []conversation.Turn, qu
 
 func (p fallingBackPlanner) Fallbacks() []string { return []string{p.reason} }
 
+// @openspec evaluation#wrong-knowledge-base
+//
 // TestRunEval_refusesWhenNoLabelIsInTheIndex is the guard for the failure that
 // wasted a real afternoon: five sweeps ran to completion against an empty
 // knowledge base and produced full reports — headline metrics, per-case rows,
@@ -917,6 +938,7 @@ func TestRunEval_refusesWhenNoLabelIsInTheIndex(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#some-labels
 func TestRunEval_scoresWhenSomeLabelsResolve(t *testing.T) {
 	var seen [][]string
 	report, err := cli.RunEval(context.Background(), evalSet(t, twoCaseSet),
@@ -955,6 +977,8 @@ func (p slowPlanner) Queries(_ context.Context, _ []conversation.Turn, question 
 	return []string{question}, nil
 }
 
+// @openspec evaluation#time
+//
 // TestRunEval_timesTheQueryPlanner covers the gap that made the latency half
 // of #28's kill criterion unmeasurable: the planner ran before the timer
 // started, so a rewrite costing a model call a question reported the same
@@ -1011,6 +1035,7 @@ func (p *varyingPlanner) Queries(_ context.Context, _ []conversation.Turn, quest
 	return []string{fmt.Sprintf("%s (take %d)", question, p.n)}, nil
 }
 
+// @openspec evaluation#three-runs
 func TestRunEvalRepeated_runsTheWholeSweepEachTime(t *testing.T) {
 	var seen [][]string
 	set := evalSet(t, twoCaseSet)
@@ -1038,6 +1063,7 @@ func TestRunEvalRepeated_runsTheWholeSweepEachTime(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#one-run
 func TestRunEvalRepeated_needsMoreThanOneRun(t *testing.T) {
 	var seen [][]string
 	set := evalSet(t, twoCaseSet)
@@ -1049,6 +1075,7 @@ func TestRunEvalRepeated_needsMoreThanOneRun(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#case-that-moved
 func TestRunEvalRepeated_namesTheCasesThatMoved(t *testing.T) {
 	set := evalSet(t, twoCaseSet)
 	// The labelled document comes back on the first run and not on the second:
@@ -1080,6 +1107,7 @@ func TestRunEvalRepeated_namesTheCasesThatMoved(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#three-runs
 func TestEvalSpreadOutput(t *testing.T) {
 	var seen [][]string
 	set := evalSet(t, twoCaseSet)
@@ -1121,6 +1149,8 @@ func TestEvalSpreadOutput(t *testing.T) {
 	})
 }
 
+// @openspec evaluation#no-answers-in-the-set
+//
 // #28's kill criterion is "two hops beat one", which means the harness has to
 // be able to run two. The loop's extra searches land in the row's queries, so
 // a report says what each case actually retrieved on.
@@ -1154,6 +1184,8 @@ func TestRunEval_refusesGenerationWithNothingToMarkAgainst(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#case-with-one-half
+//
 // The guard is about the stage that was asked for. A retrieval run over a set
 // with no reference answers is the normal case and must stay silent.
 func TestRunEval_retrievalStageIgnoresMissingAnswers(t *testing.T) {
@@ -1165,6 +1197,8 @@ func TestRunEval_retrievalStageIgnoresMissingAnswers(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#no-answers-in-the-set
+//
 // Some cases scorable and some not is a partial set, not a broken one: it
 // scores what it can and the skipped list records the rest.
 func TestRunEval_partiallyScorableSetStillRuns(t *testing.T) {

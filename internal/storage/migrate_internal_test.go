@@ -51,6 +51,8 @@ func TestRunMigrations_bootstrapError(t *testing.T) {
 	}
 }
 
+// @openspec storage#crash-halfway
+//
 // If the version-record insert fails, the whole migration transaction rolls
 // back — the schema change does not survive without its recorded version.
 func TestRunMigrations_recordInsertFailureRollsBack(t *testing.T) {
@@ -83,6 +85,8 @@ func TestRunMigrations_recordInsertFailureRollsBack(t *testing.T) {
 	}
 }
 
+// @openspec storage#crash-halfway
+//
 // A failing migration rolls back: neither its schema change nor its version
 // record survive, so the transaction wrapping holds.
 func TestRunMigrations_failedMigrationRollsBack(t *testing.T) {
