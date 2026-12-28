@@ -88,6 +88,8 @@ func setManifestRewrite(t *testing.T, path, mode string) {
 	writeFile(t, path, out)
 }
 
+// @openspec query-planning#unknown-way
+//
 // A typo in --rewrite fails before anything is opened or any model is called —
 // the same rule loadManifest follows for the manifest key.
 func TestAskCommand_rewriteRejectsUnknownMode(t *testing.T) {
@@ -106,6 +108,8 @@ func TestAskCommand_rewriteRejectsUnknownMode(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#condense
+//
 // The whole point of milestone 3: the follow-up reaches retrieval as a question
 // that stands on its own, not as the words of the thread dragged along.
 func TestAskCommand_condensePlansTheQuery(t *testing.T) {
@@ -121,6 +125,8 @@ func TestAskCommand_condensePlansTheQuery(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#flag-and-template
+//
 // The flag overrides the manifest for one run, in both directions: a template
 // that asks to be condensed can be asked not to be.
 func TestAskCommand_rewriteFlagOverridesTheManifest(t *testing.T) {
@@ -137,6 +143,8 @@ func TestAskCommand_rewriteFlagOverridesTheManifest(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#flag-and-template
+//
 // A manifest that names condense gets it with no flag at all.
 func TestAskCommand_condenseFromTheManifest(t *testing.T) {
 	srv := fakeRewriteServer(t, "how do Go maps grow?")
@@ -150,6 +158,8 @@ func TestAskCommand_condenseFromTheManifest(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#condensing-never-costs-the-answer#model-fails
+//
 // An LLM in the retrieval path may not cost the answer: a rewrite that comes
 // back empty is a warning and the window's query, not a failed ask (D6).
 func TestAskCommand_condenseFallsBackToTheWindow(t *testing.T) {
@@ -168,6 +178,8 @@ func TestAskCommand_condenseFallsBackToTheWindow(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#off
+//
 // `off` inside a thread is the escape hatch for a corpus whose questions always
 // stand on their own.
 func TestAskCommand_rewriteOffRetrievesTheQuestionAsTyped(t *testing.T) {
@@ -214,6 +226,8 @@ func TestAskCommand_condenseWithoutASession(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#no-thread
+//
 // The regression bar: with no --rewrite and a default manifest, a single-shot
 // ask spends exactly one model call — the answer's. No planner, no second call.
 func TestAskCommand_singleShotSpendsNoRewriteCall(t *testing.T) {
@@ -252,6 +266,7 @@ func TestChatCommand_condensePlansTheQuery(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#unknown-way
 func TestChatCommand_rewriteRejectsUnknownMode(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)

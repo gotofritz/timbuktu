@@ -11,6 +11,7 @@ import (
 	"github.com/gotofritz/timbuktu/internal/cli"
 )
 
+// @openspec agent-context#no-knowledge-base
 func TestContextCommand_prints(t *testing.T) {
 	var buf bytes.Buffer
 	cmd := cli.New()
@@ -35,6 +36,7 @@ func TestContextCommand_prints(t *testing.T) {
 	}
 }
 
+// @openspec agent-context#no-knowledge-base
 func TestContextCommand_noConfigRequired(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -44,6 +46,7 @@ func TestContextCommand_noConfigRequired(t *testing.T) {
 	}
 }
 
+// @openspec agent-context#no-knowledge-base
 func TestContextCommand_inRootHelp(t *testing.T) {
 	var buf bytes.Buffer
 	cmd := cli.New()
@@ -55,6 +58,8 @@ func TestContextCommand_inRootHelp(t *testing.T) {
 	}
 }
 
+// @openspec agent-context#flags
+//
 // `tbuk context` is what an agent reads before running anything, so every flag
 // it advertises has to exist. Renaming a flag and leaving this text behind
 // hands agents a command that fails with "unknown flag".
@@ -113,6 +118,8 @@ func TestContextCommand_advertisesOnlyRealFlags(t *testing.T) {
 	}
 }
 
+// @openspec agent-context#what-it-covers
+//
 // The cheatsheet is what an agent reads before it runs anything, so the budget
 // guard's knobs and its two warnings have to be in it (#141).
 func TestContextCommand_documentsContextBudget(t *testing.T) {
@@ -136,6 +143,8 @@ func TestContextCommand_documentsContextBudget(t *testing.T) {
 	}
 }
 
+// @openspec agent-context#what-it-covers
+//
 // An agent that does not know condense exists cannot reach for it, and one that
 // does not know it costs a second model call will reach for it everywhere
 // (#159).
@@ -160,6 +169,8 @@ func TestContextCommand_documentsQueryPlanning(t *testing.T) {
 	}
 }
 
+// @openspec agent-context#what-it-covers
+//
 // Expansion multiplies the searches a question costs, so an agent primed with
 // the cheatsheet has to find the knob, its default and its warning in it (#160).
 func TestContextCommand_documentsQueryExpansion(t *testing.T) {
@@ -202,6 +213,8 @@ func TestContextCommand_namesTheWindowsDataRoot(t *testing.T) {
 	}
 }
 
+// @openspec agent-context#what-it-covers
+//
 // The cheatsheet is what an agent reads before it runs anything, so the thread
 // flags, the config knobs and the two errors peculiar to threads have to be in
 // it (#157).

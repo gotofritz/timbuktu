@@ -43,6 +43,8 @@ func scripted(t *testing.T, deps cli.ChatDeps, lines ...string) string {
 	return out.String()
 }
 
+// @openspec chat#leaving
+//
 // The loop answers each line and stops on /exit.
 func TestRunChat_answersAndExits(t *testing.T) {
 	rec := &recorder{}
@@ -60,6 +62,8 @@ func TestRunChat_answersAndExits(t *testing.T) {
 	}
 }
 
+// @openspec chat#leaving
+//
 // End of input is a way out too: a piped script has no /exit to type.
 func TestRunChat_exitsOnEOF(t *testing.T) {
 	rec := &recorder{}
@@ -69,6 +73,8 @@ func TestRunChat_exitsOnEOF(t *testing.T) {
 	}
 }
 
+// @openspec chat#empty-line
+//
 // A blank line is not a question — the model is not called for it.
 func TestRunChat_ignoresBlankLines(t *testing.T) {
 	rec := &recorder{}
@@ -78,6 +84,8 @@ func TestRunChat_ignoresBlankLines(t *testing.T) {
 	}
 }
 
+// @openspec chat#second-question
+//
 // The thread grows as the conversation does, so the second question is asked
 // with the first one behind it — the whole point of the REPL.
 func TestRunChat_replaysTheGrowingThread(t *testing.T) {
@@ -97,6 +105,9 @@ func TestRunChat_replaysTheGrowingThread(t *testing.T) {
 	}
 }
 
+// @openspec chat#second-question
+// @openspec query-planning#condense
+//
 // Retrieval sees the thread too: a follow-up is planned against it, not sent
 // bare (D5).
 func TestRunChat_retrievesOnThePlannedQuery(t *testing.T) {
@@ -115,6 +126,7 @@ func TestRunChat_retrievesOnThePlannedQuery(t *testing.T) {
 
 // ── REPL commands ────────────────────────────────────────────────────────────
 
+// @openspec chat#help
 func TestRunChat_help(t *testing.T) {
 	out := scripted(t, chatDeps(t, &recorder{}, &conversation.Thread{}), "/help", "/exit")
 	for _, want := range []string{"/exit", "/sources", "/new", "/forget", "/help"} {
@@ -124,6 +136,7 @@ func TestRunChat_help(t *testing.T) {
 	}
 }
 
+// @openspec chat#sources
 func TestRunChat_sources(t *testing.T) {
 	rec := &recorder{}
 	deps := chatDeps(t, rec, &conversation.Thread{})
@@ -137,6 +150,7 @@ func TestRunChat_sources(t *testing.T) {
 	}
 }
 
+// @openspec chat#sources
 func TestRunChat_sourcesBeforeAnyTurn(t *testing.T) {
 	out := scripted(t, chatDeps(t, &recorder{}, &conversation.Thread{}), "/sources", "/exit")
 	if !strings.Contains(out, "no sources yet") {
@@ -144,6 +158,8 @@ func TestRunChat_sourcesBeforeAnyTurn(t *testing.T) {
 	}
 }
 
+// @openspec chat#forget
+//
 // /forget drops what is replayed without deleting the thread: the turns already
 // recorded stay recorded.
 func TestRunChat_forget(t *testing.T) {
@@ -165,6 +181,8 @@ func TestRunChat_forget(t *testing.T) {
 	}
 }
 
+// @openspec chat#new-chat
+//
 // /new with no name starts an unsaved thread — history and store both dropped.
 func TestRunChat_newUnsaved(t *testing.T) {
 	var msgs []llm.Message
@@ -182,6 +200,8 @@ func TestRunChat_newUnsaved(t *testing.T) {
 	}
 }
 
+// @openspec chat#new-chat
+//
 // /new NAME switches to a stored thread and replays what is already in it.
 func TestRunChat_newNamed(t *testing.T) {
 	var msgs []llm.Message
@@ -236,6 +256,7 @@ func TestRunChat_newNamedOpenFails(t *testing.T) {
 	}
 }
 
+// @openspec chat#unknown
 func TestRunChat_unknownCommand(t *testing.T) {
 	rec := &recorder{}
 	out := scripted(t, chatDeps(t, rec, &conversation.Thread{}), "/nope", "/exit")
@@ -247,6 +268,8 @@ func TestRunChat_unknownCommand(t *testing.T) {
 	}
 }
 
+// @openspec chat#an-error
+//
 // A failed turn — the provider is down, say — is reported and the loop lives:
 // losing the whole thread to one timeout is worse than the timeout.
 func TestRunChat_answerErrorDoesNotEndTheLoop(t *testing.T) {
@@ -272,6 +295,8 @@ func TestRunChat_stopsOnCancelledContext(t *testing.T) {
 	}
 }
 
+// @openspec chat#with-a-name
+//
 // The banner says whether anything is being written down, because an unsaved
 // chat that looked saved is how a thread is lost.
 func TestRunChat_bannerNamesTheThread(t *testing.T) {
@@ -289,6 +314,8 @@ func TestRunChat_bannerNamesTheThread(t *testing.T) {
 	}
 }
 
+// @openspec terminal-safety#escape-codes-in-an-answer
+//
 // Answers echo document text, so the REPL filters control characters like the
 // rest of the document-derived output does (D14).
 func TestRunChat_stripsControlCharacters(t *testing.T) {
@@ -304,6 +331,8 @@ func TestRunChat_stripsControlCharacters(t *testing.T) {
 
 // ── the command boundary ─────────────────────────────────────────────────────
 
+// @openspec chat#no-name
+//
 // Without --session a chat is in memory and saves nothing: most conversations
 // are not worth keeping, and a tool that hoards every idle question makes
 // `session list` useless within a week.
@@ -329,6 +358,8 @@ func TestChatCommand_unsavedByDefault(t *testing.T) {
 	}
 }
 
+// @openspec chat#with-a-name
+//
 // With --session the REPL writes into the same store `ask --session` uses.
 func TestChatCommand_sessionRecordsTheThread(t *testing.T) {
 	home := chatHome(t)
@@ -358,6 +389,7 @@ func TestChatCommand_sessionRecordsTheThread(t *testing.T) {
 	}
 }
 
+// @openspec conversation-threads#no-tables
 func TestChatCommand_sessionWithoutTheTables(t *testing.T) {
 	home := chatHome(t)
 	dropSessionTables(t, filepath.Join(home, ".tbuk", "tbuk.sqlite"))

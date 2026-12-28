@@ -23,6 +23,7 @@ func passages(texts ...string) []eval.Result {
 
 func closeTo(got, want float64) bool { return math.Abs(got-want) < 1e-9 }
 
+// @openspec evaluation#required-texts
 func TestScoreAnswer_mustInclude(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -54,6 +55,7 @@ func TestScoreAnswer_mustInclude(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#sources
 func TestScoreAnswer_citations(t *testing.T) {
 	indexed := []string{"/n/go/slices.md", "/n/go/maps.md"}
 	tests := []struct {
@@ -179,6 +181,7 @@ func TestGenMetrics_withoutCitations(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#words-of-the-passages
 func TestScoreAnswer_groundedness(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -252,6 +255,7 @@ func TestGenMetrics_WithJudgement_rescales(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#case-with-one-half
 func TestAggregateGen_averagesOnlyOverApplicableCases(t *testing.T) {
 	// One case scored on must_include, one with nothing required. The average
 	// is over the case that had something to score, not over both.
@@ -290,6 +294,7 @@ func fakeChat(reply string, err error) eval.ChatFn {
 const goodVerdict = `{"correctness": 2, "correctness_reason": "matches the reference"
 }`
 
+// @openspec evaluation#judged
 func TestJudge_wellFormedVerdict(t *testing.T) {
 	var seen []llm.Message
 	j := eval.Judge{Chat: func(_ context.Context, msgs []llm.Message, _ ...llm.CallOptions) (<-chan llm.Token, error) {
@@ -324,6 +329,7 @@ func TestJudge_wellFormedVerdict(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#judge-fails
 func TestJudge_failuresAreUnjudgedNotZero(t *testing.T) {
 	tests := []struct {
 		name string
@@ -346,6 +352,7 @@ func TestJudge_failuresAreUnjudgedNotZero(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#judge-fails
 func TestJudge_timeoutIsUnjudged(t *testing.T) {
 	j := eval.Judge{
 		Timeout: 10 * time.Millisecond,
@@ -362,6 +369,7 @@ func TestJudge_timeoutIsUnjudged(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#judge-fails
 func TestJudge_needsAReference(t *testing.T) {
 	// Correctness is measured against `answer:`. Without one there is no
 	// reference to mark against, and inventing a mark is worse than saying so.
@@ -372,6 +380,7 @@ func TestJudge_needsAReference(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#sources
 func TestResolveCitations(t *testing.T) {
 	indexed := []string{"/n/go/slices.md", "/n/go/maps.md"}
 	resolved, unresolved := eval.ResolveCitations(

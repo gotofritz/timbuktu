@@ -13,6 +13,7 @@ import (
 	"github.com/gotofritz/timbuktu/internal/storage"
 )
 
+// @openspec ingestion#relative-path
 func TestNormalizePath_absoluteUnchanged(t *testing.T) {
 	abs := filepath.Join(t.TempDir(), "a.md")
 	got, err := cli.NormalizePath(abs)
@@ -24,6 +25,7 @@ func TestNormalizePath_absoluteUnchanged(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#relative-path
 func TestNormalizePath_relativeResolvedAndCleaned(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)
@@ -63,6 +65,8 @@ func TestRunDelete_normalizesRelativeToAbsolute(t *testing.T) {
 	}
 }
 
+// @openspec document-management#changed
+//
 // Ingest via a relative path must key the document by its absolute path.
 func TestRunUpdate_storesAbsolutePath(t *testing.T) {
 	sqlDB := openMemoryDB(t)

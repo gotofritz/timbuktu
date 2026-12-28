@@ -10,6 +10,7 @@ import (
 	"github.com/gotofritz/timbuktu/internal/config"
 )
 
+// @openspec providers#defaults
 func TestDefaults(t *testing.T) {
 	cfg := config.Defaults()
 
@@ -54,6 +55,7 @@ func TestDefaults_rawDir(t *testing.T) {
 	}
 }
 
+// @openspec setup#default-root
 func TestDefaultRoot_endsInTbuk(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -62,6 +64,8 @@ func TestDefaultRoot_endsInTbuk(t *testing.T) {
 	}
 }
 
+// @openspec setup#another-root
+//
 // DefaultsForRoot must derive every data path from the given root while leaving
 // the non-path defaults (providers, sizes, dimension) untouched, so --root
 // relocates the whole knowledge base in one move.
@@ -89,6 +93,8 @@ func TestDefaultsForRoot_derivesPathsFromRoot(t *testing.T) {
 	}
 }
 
+// @openspec configuration#archive-on-another-disk
+//
 // ResolvePaths rebases relative data paths onto root while leaving absolute
 // paths and empty values (which disable a component) untouched — this is what
 // lets a config hold paths relative to its root, or pin a single part with an
@@ -119,6 +125,8 @@ func TestResolvePaths_rebasesRelativeLeavesAbsoluteAndEmpty(t *testing.T) {
 	}
 }
 
+// @openspec configuration#archive-on-another-disk
+//
 // A config file may hold paths relative to the data root; LoadForRoot resolves
 // them under root so each component lands beside the config rather than beside
 // the current working directory (#96).
@@ -142,6 +150,7 @@ func TestLoadForRoot_relativeFilePathsResolveUnderRoot(t *testing.T) {
 	}
 }
 
+// @openspec setup#default-root
 func TestDefaultPathForRoot(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "kb")
 	if got, want := config.DefaultPathForRoot(root), filepath.Join(root, "config.yaml"); got != want {
@@ -149,6 +158,8 @@ func TestDefaultPathForRoot(t *testing.T) {
 	}
 }
 
+// @openspec configuration#no-file
+//
 // A --root run with no config file present must still resolve every path under
 // root, not under ~/.tbuk.
 func TestLoadForRoot_missingFileUsesRootDefaults(t *testing.T) {
@@ -165,6 +176,8 @@ func TestLoadForRoot_missingFileUsesRootDefaults(t *testing.T) {
 	}
 }
 
+// @openspec configuration#some-keys
+//
 // Fields present in the config file win; absent ones fall back to root-derived
 // defaults rather than ~/.tbuk.
 func TestLoadForRoot_fileOverridesRootDefaults(t *testing.T) {
@@ -232,6 +245,8 @@ func TestDefaultYAMLForRoot_emitsRelativePaths(t *testing.T) {
 	}
 }
 
+// @openspec setup#new-setting
+//
 // FillMissingDefaults adds default keys absent from an existing config while
 // preserving the user's own values, so `tbuk init` can complete a partial
 // config in place (#96).
@@ -276,6 +291,8 @@ func TestFillMissingDefaults_addsMissingPreservesExisting(t *testing.T) {
 	}
 }
 
+// @openspec setup#nothing-missing
+//
 // A config already carrying every default key is reported as complete (no keys
 // added) so init can leave it untouched.
 func TestFillMissingDefaults_completeConfigAddsNothing(t *testing.T) {
@@ -292,6 +309,7 @@ func TestFillMissingDefaults_completeConfigAddsNothing(t *testing.T) {
 	}
 }
 
+// @openspec configuration#no-file
 func TestLoad_missingFile(t *testing.T) {
 	cfg, err := config.Load("/nonexistent/path/config.yaml")
 	if err != nil {
@@ -302,6 +320,7 @@ func TestLoad_missingFile(t *testing.T) {
 	}
 }
 
+// @openspec configuration#some-keys
 func TestLoad_partialYAML(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.yaml")
@@ -327,6 +346,8 @@ func TestLoad_partialYAML(t *testing.T) {
 	}
 }
 
+// @openspec configuration#unknown-key
+//
 // A typo'd or unknown config key must fail loudly rather than being silently
 // dropped so the default quietly wins (P1-18).
 func TestLoad_unknownKeyRejected(t *testing.T) {
@@ -346,6 +367,7 @@ func TestLoad_unknownKeyRejected(t *testing.T) {
 	}
 }
 
+// @openspec configuration#not-yaml
 func TestLoad_directoryPath(t *testing.T) {
 	dir := t.TempDir()
 	_, err := config.Load(dir) // passing a directory, not a file
@@ -354,6 +376,7 @@ func TestLoad_directoryPath(t *testing.T) {
 	}
 }
 
+// @openspec configuration#not-yaml
 func TestLoad_badYAML(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.yaml")
@@ -493,6 +516,7 @@ chunking:
 	}
 }
 
+// @openspec configuration#impossible-value
 func TestConfig_Validate(t *testing.T) {
 	base := config.Defaults()
 
@@ -535,6 +559,7 @@ func TestConfig_Validate(t *testing.T) {
 	}
 }
 
+// @openspec providers#plain-http-to-another-machine
 func TestValidateKeyedBaseURL(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -564,6 +589,7 @@ func TestValidateKeyedBaseURL(t *testing.T) {
 	}
 }
 
+// @openspec export#config-for-another-machine
 func TestExportYAML_commentsOutDataFolderPaths(t *testing.T) {
 	root := filepath.Join("/home", "alice", ".tbuk")
 	cfg := config.DefaultsForRoot(root)
@@ -587,6 +613,7 @@ func TestExportYAML_commentsOutDataFolderPaths(t *testing.T) {
 	}
 }
 
+// @openspec export#config-for-another-machine
 func TestExportYAML_keepsPortableKeysActive(t *testing.T) {
 	cfg := config.DefaultsForRoot("/root")
 	out, err := config.ExportYAML(cfg)
@@ -611,6 +638,7 @@ func TestExportYAML_keepsPortableKeysActive(t *testing.T) {
 	}
 }
 
+// @openspec export#config-for-another-machine
 func TestExportYAML_roundTripReHomesUnderTargetRoot(t *testing.T) {
 	src := config.DefaultsForRoot("/home/alice/.tbuk")
 	src.LLM.Provider = "openai" // a non-default portable setting
@@ -685,6 +713,7 @@ func TestLoad_contextTokens(t *testing.T) {
 	}
 }
 
+// @openspec configuration#no-room-for-a-prompt
 func TestConfig_Validate_contextTokens(t *testing.T) {
 	base := config.Defaults()
 
@@ -801,6 +830,7 @@ func TestLoad_session(t *testing.T) {
 	}
 }
 
+// @openspec configuration#negative-session-limits
 func TestConfig_Validate_session(t *testing.T) {
 	base := config.Defaults()
 
@@ -918,6 +948,8 @@ func TestValidate_emptyEvalDirIsFine(t *testing.T) {
 	}
 }
 
+// @openspec providers#empty-address
+//
 // TestDefaultBaseURL pins the table doctor and the provider factories share.
 // They used to hold it separately, so doctor probed the empty string and
 // reported a working server unreachable.
@@ -939,6 +971,7 @@ func TestDefaultBaseURL(t *testing.T) {
 	}
 }
 
+// @openspec providers#empty-address
 func TestResolveBaseURL(t *testing.T) {
 	if got := config.ResolveBaseURL("mlx", ""); got != "http://localhost:8080" {
 		t.Errorf("an empty URL should resolve to the provider default, got %q", got)

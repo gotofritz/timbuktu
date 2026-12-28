@@ -126,6 +126,8 @@ func TestExtract_writesRawFilesAndDatabase(t *testing.T) {
 	}
 }
 
+// @openspec import#its-config
+//
 // A machine's config is its own: the archive's config.yaml is never written,
 // whatever the target looks like. Neither is the extracted-text cache, which
 // this machine re-derives. Templates go only where the caller asks for them,
@@ -267,6 +269,8 @@ func TestExtract_writesOwnerOnlyPerms(t *testing.T) {
 
 // ── hostile and malformed archives ───────────────────────────────────────────
 
+// @openspec import#path-outside
+//
 // A path-traversal entry is rejected and never written outside the target.
 func TestExtract_rejectsPathTraversal(t *testing.T) {
 	d := newDest(t)
@@ -280,6 +284,8 @@ func TestExtract_rejectsPathTraversal(t *testing.T) {
 	}
 }
 
+// @openspec import#path-outside
+//
 // Traversal dressed up as a raw entry is rejected too.
 func TestExtract_rejectsTraversalThroughRawPrefix(t *testing.T) {
 	d := newDest(t)
@@ -293,6 +299,8 @@ func TestExtract_rejectsTraversalThroughRawPrefix(t *testing.T) {
 	}
 }
 
+// @openspec import#path-outside
+//
 // An absolute archive entry is rejected.
 func TestExtract_rejectsAbsoluteEntry(t *testing.T) {
 	d := newDest(t)
@@ -370,6 +378,7 @@ func TestExtract_corruptArchiveErrorNamesTarArchive(t *testing.T) {
 	}
 }
 
+// @openspec import#compressed
 func TestExtract_compressedArchiveErrorNamesFormat(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -397,6 +406,7 @@ func TestExtract_compressedArchiveErrorNamesFormat(t *testing.T) {
 	}
 }
 
+// @openspec import#cut-short
 func TestExtract_truncatedArchiveErrorSaysTruncated(t *testing.T) {
 	data := buildTar(t, map[string]string{
 		"config.yaml": "database:\n",
@@ -484,6 +494,8 @@ func TestExtract_shortNonTarFilesAreNotReportedAsTruncated(t *testing.T) {
 	}
 }
 
+// @openspec import#cut-short
+//
 // An archive cut at a block boundary reads back as a clean EOF, so the entries
 // that survived would import as if nothing were missing. When the reader can
 // seek, refuse it instead of importing half a knowledge base.

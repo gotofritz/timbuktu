@@ -6,11 +6,9 @@ description: |
   turns (#24 / #159), and whether `--expand N` earns its model call (#25 /
   #160).
 
-  Corpus: README.md, docs/user-guide.md, docs/initial-context.md, and
-  docs/plans/*.md — eleven documents. docs/archive/ is deliberately excluded:
-  an archived plan is a near-duplicate of the prose that replaced it, so
-  labelling one over the other would measure how the set was written rather
-  than how retrieval performs.
+  Corpus: README.md, docs/user-guide.md and openspec/specs/. Every label is in
+  the first two; the specs are there to be told apart from them. The recorded
+  results are from an older corpus: see docs/eval/README.md.
 
   Half the cases carry a thread and a gold_query. That half is the point. A
   single-shot question makes `window`, `off` and `condense` the same

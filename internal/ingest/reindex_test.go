@@ -125,6 +125,8 @@ func storedChunks(t *testing.T, db *storage.DB, docID int64) []*storage.Chunk {
 
 // ── tests ────────────────────────────────────────────────────────────────────
 
+// @openspec reindexing#originals-gone
+//
 // A document says where its archived copy is, so the copy is found however it
 // is named — not only when the name matches sha256 + the path's extension.
 func TestReindexDocument_readsTheRecordedRawPath(t *testing.T) {
@@ -151,6 +153,8 @@ func TestReindexDocument_readsTheRecordedRawPath(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#copy-not-recorded
+//
 // A knowledge base indexed before raw_path existed still resolves by the old
 // derivation — and the location is recorded, so it is a plain lookup next time.
 func TestReindexDocument_backfillsRawPathFromTheDerivedName(t *testing.T) {
@@ -176,6 +180,8 @@ func TestReindexDocument_backfillsRawPathFromTheDerivedName(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#copy-not-recorded
+//
 // --source-dir points at another copy of the archive, so what is found there
 // says nothing about the configured one: it must not be recorded.
 func TestReindexDocument_sourceDirDoesNotBackfill(t *testing.T) {
@@ -225,6 +231,8 @@ func TestReindexDocument_recordedRawPathMissingIsReported(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#originals-gone
+//
 // The whole point of reindex: the document's live path is gone (imported from
 // another machine), and the content comes from the raw archive instead.
 func TestReindexDocument_readsFromRawArchive(t *testing.T) {
@@ -267,6 +275,8 @@ func TestReindexDocument_readsFromRawArchive(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#no-archived-copy
+//
 // The raw archive is optional (ingest.raw_dir empty, or --no-raw): those
 // documents still reindex, from their stored live path.
 func TestReindexDocument_fallsBackToLivePath(t *testing.T) {
@@ -294,6 +304,8 @@ func TestReindexDocument_fallsBackToLivePath(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#everything-gone
+//
 // Neither source resolves: reported per-document, with a typed error so a
 // programmatic caller can tell it apart, and never fatal to the run.
 func TestReindexDocument_unresolvableSource(t *testing.T) {
@@ -318,6 +330,8 @@ func TestReindexDocument_unresolvableSource(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#everything-gone
+//
 // A document that cannot be resolved has to say what was looked for. Without
 // that, "no archived copy" is indistinguishable from a misconfigured raw dir,
 // an unfinished ingest, or an archive named some other way.
@@ -376,6 +390,8 @@ func TestReindexDocument_unresolvableSaysWhatItLookedFor(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#new-model
+//
 // The motivating scenario: a knowledge base whose stored vectors are at the old
 // dimension is re-embedded at the new one. Unlike ingest, reindex must NOT
 // refuse on the dimension change — fixing it is the whole job.
@@ -408,6 +424,8 @@ func TestReindexDocument_replacesChunksAtNewDimension(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#another-archive
+//
 // --source-dir points the content-addressed lookup at another copy of raw/.
 func TestReindexDocument_sourceDirOverridesRawDir(t *testing.T) {
 	db := openTestDB(t)
@@ -431,6 +449,8 @@ func TestReindexDocument_sourceDirOverridesRawDir(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#dry-run
+//
 // --dry-run reports the resolved source and spends nothing.
 func TestReindexDocument_dryRunTouchesNothing(t *testing.T) {
 	db := openTestDB(t)
@@ -479,6 +499,8 @@ func TestReindexDocument_dryRunReportsUnresolvable(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#older-extractor
+//
 // Text cached by an older extractor is not reused when the document can be
 // read again: that is the whole point of versioning the cache.
 func TestReindexDocument_reExtractsWhenTheCachedTextIsStale(t *testing.T) {
@@ -512,6 +534,8 @@ func TestReindexDocument_reExtractsWhenTheCachedTextIsStale(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#older-extractor
+//
 // When there is nothing left to re-extract from, older text beats no document.
 func TestReindexDocument_fallsBackToStaleTextWhenNothingCanBeReExtracted(t *testing.T) {
 	db := openTestDB(t)
@@ -538,6 +562,8 @@ func TestReindexDocument_fallsBackToStaleTextWhenNothingCanBeReExtracted(t *test
 	}
 }
 
+// @openspec reindexing#originals-gone
+//
 // The extracted text is what reindex actually needs; a source file is only how
 // it usually gets there. A document whose sources are all gone but whose text
 // is still cached re-embeds from the cache rather than being skipped.
@@ -622,6 +648,8 @@ func TestReindexDocument_reportsTheCacheEvenWhenAnArchivedCopyExists(t *testing.
 	}
 }
 
+// @openspec reindexing#everything-gone
+//
 // Nothing anywhere: the reason names the cache as well as the two file paths.
 func TestReindexDocument_skipReasonNamesTheCache(t *testing.T) {
 	db := openTestDB(t)
@@ -640,6 +668,8 @@ func TestReindexDocument_skipReasonNamesTheCache(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#originals-gone
+//
 // The extracted-text cache is content-addressed by the document's SHA256, so an
 // imported extracted/ is reused rather than re-extracted (decision 12).
 func TestReindexDocument_usesExtractedCache(t *testing.T) {
@@ -708,6 +738,8 @@ func TestReindexDocument_refreshesMetadataFromStoredPath(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#one-fails
+//
 // An embed failure leaves the document's existing chunks intact — same
 // guarantee ingest/update already give.
 func TestReindexDocument_embedErrorPreservesOldChunks(t *testing.T) {
@@ -733,6 +765,8 @@ func TestReindexDocument_embedErrorPreservesOldChunks(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#one-fails
+//
 // One unusable document must not abort the rest of the run (decision 4).
 func TestReindexDocuments_continuesPastPerDocumentFailure(t *testing.T) {
 	db := openTestDB(t)
@@ -760,6 +794,8 @@ func TestReindexDocuments_continuesPastPerDocumentFailure(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#interrupted
+//
 // Cancellation (Ctrl-C) stops the run promptly rather than grinding through
 // every remaining document.
 func TestReindexDocuments_stopsOnCancel(t *testing.T) {
@@ -778,6 +814,8 @@ func TestReindexDocuments_stopsOnCancel(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#new-model
+//
 // ReindexAll is the `tbuk reindex` default: every document in the KB.
 func TestReindexAll_targetsEveryDocument(t *testing.T) {
 	db := openTestDB(t)
@@ -806,6 +844,8 @@ func TestReindexAll_targetsEveryDocument(t *testing.T) {
 	}
 }
 
+// @openspec reindexing#empty-knowledge-base
+//
 // An empty knowledge base is a no-op, not an error.
 func TestReindexAll_emptyKnowledgeBase(t *testing.T) {
 	db := openTestDB(t)
@@ -905,6 +945,8 @@ func TestReindexAll_reportsProgressAsItGoes(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#copy-kept
+//
 // An ingest records where it put the archived copy, so re-reading it later is a
 // lookup instead of a guess at the naming.
 func TestIngester_recordsRawPathOnIngest(t *testing.T) {
@@ -932,6 +974,8 @@ func TestIngester_recordsRawPathOnIngest(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#no-copy-wanted
+//
 // Nothing archived means nothing to record: --no-raw and a disabled archive
 // both leave the location empty, which the resolver treats as "unknown".
 func TestIngester_noRawPathWhenNothingIsArchived(t *testing.T) {

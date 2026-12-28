@@ -20,6 +20,7 @@ func contains(tokens []string, want string) bool {
 	return false
 }
 
+// @openspec search-encoding#only-prose
 func TestReduce_passes_prose_through_unchanged(t *testing.T) {
 	in := "The meter is read hourly. Consumption is logged to the database.\n\nSee the notes."
 	if got := searchtext.Reduce(in); got != in {
@@ -33,6 +34,8 @@ func TestReduce_empty_input(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#name-in-a-sentence
+//
 // An inline span is where an identifier turns up in ordinary notes, so it gets
 // the same treatment a code region's identifiers get: the term itself, plus its
 // split words, with the backticks dropped.
@@ -52,6 +55,7 @@ func TestReduce_inline_span_gets_identifier_treatment(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#name-in-a-sentence
 func TestReduce_inline_span_camel_case(t *testing.T) {
 	got := searchtext.Reduce("Call `readMeter` at boot.")
 	for _, want := range []string{"readMeter", "read", "meter"} {
@@ -61,6 +65,7 @@ func TestReduce_inline_span_camel_case(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#a-code-block
 func TestReduce_code_keeps_comments_verbatim(t *testing.T) {
 	in := "```go\n// poll the meter every minute\nfor i := 0; i < 10; i++ {\n}\n```"
 	got := searchtext.Reduce(in)
@@ -72,6 +77,7 @@ func TestReduce_code_keeps_comments_verbatim(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#a-code-block
 func TestReduce_code_drops_syntax(t *testing.T) {
 	in := "```go\nfunc readMeter(id int) error {\n\treturn nil\n}\n```"
 	got := searchtext.Reduce(in)
@@ -87,6 +93,7 @@ func TestReduce_code_drops_syntax(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#a-code-block
 func TestReduce_code_drops_numeric_literals(t *testing.T) {
 	got := searchtext.Reduce("```go\ninterval = 3600\n```")
 	if contains(fields(got), "3600") {
@@ -97,6 +104,7 @@ func TestReduce_code_drops_numeric_literals(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#a-code-block
 func TestReduce_code_keeps_string_literal_contents(t *testing.T) {
 	got := searchtext.Reduce("```go\nreturn fmt.Errorf(\"read holding: %w\", err)\n```")
 	toks := fields(got)
@@ -110,6 +118,7 @@ func TestReduce_code_keeps_string_literal_contents(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#snake-case-and-camel-case
 func TestReduce_code_splits_identifiers(t *testing.T) {
 	tests := []struct {
 		name string
@@ -135,6 +144,8 @@ func TestReduce_code_splits_identifiers(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#snake-case-and-camel-case
+//
 // The identifier is emitted before its split forms, so an exact-term query and
 // a loose word query both reach the same chunk.
 func TestReduce_emits_identifier_before_split_forms(t *testing.T) {
@@ -151,6 +162,7 @@ func TestReduce_emits_identifier_before_split_forms(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#tagged-block
 func TestReduce_code_emits_language_tag(t *testing.T) {
 	got := searchtext.Reduce("```python\nread_meter()\n```")
 	if !contains(fields(got), "python") {
@@ -158,6 +170,7 @@ func TestReduce_code_emits_language_tag(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#tagged-block
 func TestReduce_language_tag_informs_the_stop_list(t *testing.T) {
 	got := searchtext.Reduce("```sql\nSELECT reading FROM meters\n```")
 	if contains(fields(got), "SELECT") || contains(fields(got), "FROM") {
@@ -170,6 +183,8 @@ func TestReduce_language_tag_informs_the_stop_list(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#cut-block
+//
 // A chunk boundary can cut a fenced block, leaving an opening fence with no
 // closing one. The code still has to be reduced, not passed through as prose.
 func TestReduce_unclosed_fence_is_still_code(t *testing.T) {
@@ -182,6 +197,7 @@ func TestReduce_unclosed_fence_is_still_code(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#both
 func TestReduce_mixes_prose_and_code(t *testing.T) {
 	in := "Here is the poll loop.\n\n```go\n// read the meter\nreadMeter(id)\n```\n\nIt runs hourly."
 	got := searchtext.Reduce(in)
@@ -192,6 +208,7 @@ func TestReduce_mixes_prose_and_code(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#both
 func TestReduce_drops_fence_markers(t *testing.T) {
 	got := searchtext.Reduce("```go\nreadMeter()\n```")
 	if strings.Contains(got, "```") {
@@ -199,6 +216,7 @@ func TestReduce_drops_fence_markers(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#nothing-left
 func TestReduce_code_of_pure_syntax_reduces_to_nothing(t *testing.T) {
 	if got := searchtext.Reduce("```\n{ }\n```"); got != "" {
 		t.Errorf("got %q, want empty", got)
@@ -244,6 +262,7 @@ func TestReduce_unterminated_string_still_yields_terms(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#one-letter
 func TestReduce_single_character_code_tokens_are_dropped(t *testing.T) {
 	got := searchtext.Reduce("```go\nfor i := range meters {\n}\n```")
 	if contains(fields(got), "i") {
@@ -263,6 +282,7 @@ func TestReduce_non_ascii_identifiers_survive(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#only-prose
 func TestReduce_prose_with_no_code_is_byte_identical(t *testing.T) {
 	in := "Meter readings\n\nThe main consumption register is read hourly, and logged."
 	if got := searchtext.Reduce(in); got != in {

@@ -63,6 +63,8 @@ Consumer receives excess energy revenues via supply invoice
 Consumer pays day-ahead price for energy
 `
 
+// @openspec output-normalization#drifted-output
+// @openspec output-normalization#no-note
 func TestApply_records(t *testing.T) {
 	tests := []struct {
 		name string
@@ -168,6 +170,7 @@ func TestApply_recordsDefaultFields(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#already-right
 func TestApply_isIdempotent(t *testing.T) {
 	once, err := normalize.Apply(driftedOutput, ankiConfig())
 	if err != nil {
@@ -182,6 +185,8 @@ func TestApply_isIdempotent(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#declared
+//
 // Filters compose without the record assembler: a template may want only line
 // cleanup and keep the model's own structure.
 func TestApply_filtersWithoutRecords(t *testing.T) {
@@ -195,6 +200,7 @@ func TestApply_filtersWithoutRecords(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#not-declared
 func TestApply_emptyConfigReturnsInputUnchanged(t *testing.T) {
 	raw := "  anything at all\n\n\nwith odd   spacing\n"
 	got, err := normalize.Apply(raw, normalize.Config{})
@@ -228,6 +234,7 @@ func TestConfig_Declared(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#unknown-filter
 func TestConfig_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -297,6 +304,8 @@ func TestFilterNames_listsEveryRegisteredFilter(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#drifted-output
+//
 // The separator a template declares is the one that splits records. Markdown
 // rules are recognised too, because a model asked for "----" often emits "---",
 // but a template is free to pick something that is not a markdown rule at all.
@@ -316,6 +325,7 @@ func TestApply_recognisesTheConfiguredSeparator(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#already-right
 func TestApply_customSeparatorIsIdempotent(t *testing.T) {
 	cfg := normalize.Config{
 		Records: &normalize.RecordsConfig{Separator: "%%%", Fields: []string{"lead", "note", "body"}},
@@ -333,6 +343,8 @@ func TestApply_customSeparatorIsIdempotent(t *testing.T) {
 	}
 }
 
+// @openspec output-normalization#chatter
+//
 // Models introduce their output in whatever punctuation they like. Anything
 // before the first record is chatter, not a record's lead line.
 func TestApply_dropsPreambleWithoutAColon(t *testing.T) {

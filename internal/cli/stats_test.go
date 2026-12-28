@@ -35,6 +35,7 @@ func TestStatsCommand_jsonFormat(t *testing.T) {
 	}
 }
 
+// @openspec document-management#statistics#empty
 func TestRunStats_empty(t *testing.T) {
 	db := openMemoryDB(t)
 	var out bytes.Buffer
@@ -51,6 +52,7 @@ func TestRunStats_empty(t *testing.T) {
 	}
 }
 
+// @openspec document-management#a-knowledge-base
 func TestRunStats_populated(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)
@@ -116,6 +118,7 @@ func TestRunStats_sizeIsExactSumOfChunkLengths(t *testing.T) {
 	}
 }
 
+// @openspec document-management#a-knowledge-base
 func TestRunStats_jsonFormat(t *testing.T) {
 	db := openMemoryDB(t)
 	var out bytes.Buffer
@@ -136,6 +139,7 @@ func TestRunStats_jsonFormat(t *testing.T) {
 	}
 }
 
+// @openspec document-management#a-knowledge-base
 func TestRunStats_dbSize(t *testing.T) {
 	// Using in-memory DB, db_size_bytes should be 0 or absent in JSON
 	db := openMemoryDB(t)
@@ -181,6 +185,7 @@ func TestRunStats_largeChunksTriggerKBDisplay(t *testing.T) {
 	}
 }
 
+// @openspec document-management#a-knowledge-base
 func TestRunStats_embeddedPctCalculation(t *testing.T) {
 	db := openMemoryDB(t)
 	docs := storage.NewDocumentRepo(db)

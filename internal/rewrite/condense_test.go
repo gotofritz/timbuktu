@@ -55,6 +55,8 @@ func goThread() []conversation.Turn {
 	return []conversation.Turn{{Question: "how do slices grow?", Answer: "they double, then grow by a quarter."}}
 }
 
+// @openspec query-planning#condense
+//
 // The point of the whole milestone: `and maps?` becomes a question that stands
 // on its own, so retrieval reaches Go's maps rather than the previous answer's
 // chunks.
@@ -96,6 +98,8 @@ func TestCondense_cleansTheCompletion(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#condensing-never-costs-the-answer#model-fails
+//
 // An LLM in the retrieval path is a new way for `ask` to be slow, wrong or
 // down. Every one of those failures costs the rewrite, never the answer: the
 // window plans the query instead and the diagnostics stream says so (D6).
@@ -137,6 +141,8 @@ func TestCondense_fallsBackToTheWindow(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#too-slow
+//
 // A rewriter that hangs would hang the ask, so the call is bounded and the
 // window answers instead.
 func TestCondense_timesOut(t *testing.T) {
@@ -319,6 +325,7 @@ func chatReasoning(reasoning string, content ...string) rewrite.ChatFn {
 	}
 }
 
+// @openspec query-planning#only-thinking
 func TestCondense_namesReasoningThatCrowdedOutTheAnswer(t *testing.T) {
 	var warn strings.Builder
 	c := rewrite.Condense{
@@ -360,6 +367,8 @@ func TestCondense_reasoningBeforeAnAnswerIsFine(t *testing.T) {
 	}
 }
 
+// @openspec providers#reasoning-model
+//
 // TestCondense_stripsInlineThinking covers the servers that put the thinking in
 // the content stream instead of a field of its own.
 func TestCondense_stripsInlineThinking(t *testing.T) {
@@ -375,6 +384,7 @@ func TestCondense_stripsInlineThinking(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#only-thinking
 func TestCondense_inlineThinkingWithNoAnswerFallsBack(t *testing.T) {
 	var warn strings.Builder
 	c := rewrite.Condense{
@@ -389,6 +399,8 @@ func TestCondense_inlineThinkingWithNoAnswerFallsBack(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#condensing-never-costs-the-answer#model-fails
+//
 // TestCondense_reportsEachFallback covers the failure the eval harness cannot
 // see otherwise: Condense never fails, it falls back, so a run where half the
 // calls timed out still produces a report that looks like a condense report.

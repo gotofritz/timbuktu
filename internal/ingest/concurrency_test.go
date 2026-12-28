@@ -79,6 +79,8 @@ func ingesterWithConcurrency(t *testing.T, db *storage.DB, emb ingest.Embedder, 
 	)
 }
 
+// @openspec ingestion#large-file
+//
 // With concurrency > 1 and enough chunks to form several embed batches, more
 // than one Embed call must run at once.
 func TestIngestFile_embedsBatchesConcurrently(t *testing.T) {
@@ -102,6 +104,8 @@ func TestIngestFile_embedsBatchesConcurrently(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#large-file
+//
 // Concurrent embedding must not corrupt chunk order: each stored chunk's
 // embedding must correspond to its own position within its batch.
 func TestIngestFile_concurrentPreservesChunkOrder(t *testing.T) {

@@ -10,6 +10,7 @@ import (
 	"github.com/gotofritz/timbuktu/internal/cli"
 )
 
+// @openspec text-extraction#dry-run
 func TestPreviewExtracted_containsText(t *testing.T) {
 	path := writeTempFile(t, "hello.md", "# Title\n\nSome content here.")
 
@@ -43,6 +44,7 @@ func TestPreviewExtracted_unknownMIME(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#save
 func TestSaveExtracted_savesToDir(t *testing.T) {
 	path := writeTempFile(t, "hello.txt", "plain text content here")
 	outDir := t.TempDir()
@@ -60,6 +62,7 @@ func TestSaveExtracted_savesToDir(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#save
 func TestPreprocessCommand_savesFile(t *testing.T) {
 	dir := t.TempDir()
 	cfgPath := dir + "/config.yaml"
@@ -79,6 +82,7 @@ func TestPreprocessCommand_savesFile(t *testing.T) {
 	}
 }
 
+// @openspec text-extraction#dry-run
 func TestPreprocessCommand_dryRun(t *testing.T) {
 	dir := t.TempDir()
 	cfgPath := dir + "/config.yaml"

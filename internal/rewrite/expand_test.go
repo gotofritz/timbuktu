@@ -29,6 +29,8 @@ func expander(n int, chat rewrite.ChatFn, warn *strings.Builder) rewrite.Expand 
 	return e
 }
 
+// @openspec query-planning#three-wordings
+//
 // The planned query comes first and the paraphrases follow it: expansion adds
 // wordings, it does not replace the one the rest of the plan arrived at.
 func TestExpand_addsParaphrasesAfterTheBaseQuery(t *testing.T) {
@@ -47,6 +49,8 @@ func TestExpand_addsParaphrasesAfterTheBaseQuery(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#with-a-rewrite
+//
 // It expands what the thread planned, not what was typed: inside a session the
 // paraphrases are of the folded query, so they carry the topic too.
 func TestExpand_expandsThePlannedQuery(t *testing.T) {
@@ -104,6 +108,8 @@ func TestExpand_cleansTheCompletion(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#three-wordings
+//
 // N is a ceiling. A model that returns eight paraphrases for a request of two
 // has not earned six extra searches per question.
 func TestExpand_capsTheParaphrasesAtN(t *testing.T) {
@@ -118,6 +124,8 @@ func TestExpand_capsTheParaphrasesAtN(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#same-wording-twice
+//
 // A paraphrase identical to another query is a search run twice for one
 // opinion — and in RRF, a duplicate list is a vote counted twice.
 func TestExpand_deduplicates(t *testing.T) {
@@ -146,6 +154,8 @@ func TestExpand_deduplicates(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#more-wordings#model-fails
+//
 // Same rule as condense (D6): an LLM in the retrieval path is a new way for
 // `ask` to be slow, wrong or down, and none of those may cost the answer. A
 // failed expansion is one query instead of three, never an error.
@@ -178,6 +188,8 @@ func TestExpand_fallsBackToTheBaseQuery(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#more-wordings#model-fails
+//
 // An expander that hangs would hang the ask; the base query is standing right
 // there.
 func TestExpand_timesOut(t *testing.T) {

@@ -98,6 +98,8 @@ func writeExtractedFile(t *testing.T, extractedDir, sha, text string) {
 
 // ── tests ────────────────────────────────────────────────────────────────────
 
+// @openspec ingestion#database-error
+//
 // A transient DB error during the initial lookup must surface as the real
 // error, not be swallowed into the "new document" create path (P1-10).
 func TestIngester_lookupError_notMaskedAsCreate(t *testing.T) {
@@ -121,6 +123,7 @@ func TestIngester_lookupError_notMaskedAsCreate(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#new-file
 func TestIngester_newFile(t *testing.T) {
 	db := openTestDB(t)
 	extractedDir := t.TempDir()
@@ -154,6 +157,8 @@ func TestIngester_newFile(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#model-changed
+//
 // A second file embedded at a different dimension than the existing index
 // must fail loudly rather than silently corrupting vector search.
 func TestIngester_dimensionMismatchErrors(t *testing.T) {
@@ -193,6 +198,8 @@ func TestIngester_dimensionMismatchErrors(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#only-document
+//
 // Re-ingesting the SAME file at a new dimension is allowed with --force: its
 // old chunks are excluded from the consistency check, so a full re-embed of a
 // single-document KB succeeds.
@@ -217,6 +224,7 @@ func TestIngester_reingestSameFileNewDimension(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#text-already-extracted
 func TestIngester_usesExtractedFile(t *testing.T) {
 	db := openTestDB(t)
 	extractedDir := t.TempDir()
@@ -247,6 +255,7 @@ func TestIngester_usesExtractedFile(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#unchanged
 func TestIngester_skipUnchanged(t *testing.T) {
 	db := openTestDB(t)
 	extractedDir := t.TempDir()
@@ -271,6 +280,7 @@ func TestIngester_skipUnchanged(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#changed
 func TestIngester_reindexChanged(t *testing.T) {
 	db := openTestDB(t)
 	extractedDir := t.TempDir()
@@ -309,6 +319,8 @@ func TestIngester_reindexChanged(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#storing-fails
+//
 // If chunk replacement fails during a re-ingest, the document's SHA256 must
 // NOT advance — otherwise the new hash is recorded while the old chunks remain,
 // and every later ingest sees "unchanged" and skips, stranding a stale index.
@@ -378,6 +390,8 @@ func (m *miscountEmbedder) Embed(_ context.Context, _ []string) ([][]float32, er
 
 func (m *miscountEmbedder) Dimension() int { return m.dim }
 
+// @openspec ingestion#wrong-number-of-vectors
+//
 // An embedder that returns fewer vectors than input texts must produce a
 // descriptive error, not an index-out-of-range panic (P1-14).
 func TestIngester_embeddingCountMismatch_errorsNotPanics(t *testing.T) {
@@ -407,6 +421,7 @@ func TestIngester_embeddingCountMismatch_errorsNotPanics(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#forced
 func TestIngester_forceFlag(t *testing.T) {
 	db := openTestDB(t)
 	extractedDir := t.TempDir()
@@ -453,6 +468,8 @@ func (m *toggleEmbedder) Embed(_ context.Context, texts []string) ([][]float32, 
 
 func (m *toggleEmbedder) Dimension() int { return m.dim }
 
+// @openspec ingestion#embedding-fails
+//
 // A failed re-ingest (embedding error) must not destroy the previous index:
 // old chunks stay intact and searchable.
 func TestIngester_reingestEmbedErrorPreservesOldChunks(t *testing.T) {
@@ -520,6 +537,7 @@ func TestIngester_extractorError(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#a-folder
 func TestIngester_dirWalk(t *testing.T) {
 	db := openTestDB(t)
 	extractedDir := t.TempDir()
@@ -548,6 +566,8 @@ func TestIngester_dirWalk(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#one-bad-file
+//
 // Walk errors (unreadable entries, missing root) must surface as error
 // Results, not be silently swallowed (P1-15).
 func TestIngester_dirWalkError_surfaced(t *testing.T) {
@@ -571,6 +591,8 @@ func TestIngester_dirWalkError_surfaced(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#interrupted
+//
 // A cancelled context (e.g. Ctrl-C) must stop the directory walk promptly
 // rather than plough through every remaining file (P1-19).
 func TestIngester_dirWalkStopsOnCancel(t *testing.T) {
@@ -594,6 +616,7 @@ func TestIngester_dirWalkStopsOnCancel(t *testing.T) {
 	}
 }
 
+// @openspec metadata#first-time
 func TestIngester_writesAutomaticMetadata(t *testing.T) {
 	ctx := context.Background()
 	db := openTestDB(t)
@@ -640,6 +663,7 @@ func TestIngester_writesAutomaticMetadata(t *testing.T) {
 	}
 }
 
+// @openspec metadata#again
 func TestIngester_refreshesMetadataOnReingest(t *testing.T) {
 	ctx := context.Background()
 	db := openTestDB(t)
@@ -683,6 +707,8 @@ func TestIngester_refreshesMetadataOnReingest(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#copy-kept
+//
 // With a raw dir configured, ingesting a file copies the original source into
 // rawDir/<sha><ext>, byte-for-byte, owner-only.
 func TestIngester_copiesSourceToRaw(t *testing.T) {
@@ -716,6 +742,8 @@ func TestIngester_copiesSourceToRaw(t *testing.T) {
 	wantPerm(t, rawPath, 0o600)
 }
 
+// @openspec ingestion#no-copy-wanted
+//
 // Options.NoRaw suppresses the raw archive copy for that ingest.
 func TestIngester_noRawOptionSkipsCopy(t *testing.T) {
 	db := openTestDB(t)
@@ -741,6 +769,8 @@ func TestIngester_noRawOptionSkipsCopy(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#no-copy-wanted
+//
 // With no raw dir configured, ingestion neither copies nor errors.
 func TestIngester_rawDisabledWhenUnconfigured(t *testing.T) {
 	db := openTestDB(t)
@@ -757,6 +787,8 @@ func TestIngester_rawDisabledWhenUnconfigured(t *testing.T) {
 	}
 }
 
+// @openspec ingestion#copy-already-there
+//
 // The raw copy is content-addressed, so a forced re-ingest of identical content
 // is a no-op: exactly one raw file, no leftover temp files.
 func TestIngester_rawCopyIdempotentOnReingest(t *testing.T) {
@@ -825,6 +857,8 @@ func (m *recordingEmbedder) joined() string {
 
 const codeNote = "The poll loop.\n\n```go\n// read the meter\nfunc readMeter(id int) error {\n\treturn nil\n}\n```\n"
 
+// @openspec search-encoding#ingesting-code
+//
 // A code chunk should embed as what it is about — its comments and names — not
 // as a wall of syntax.
 func TestIngester_embedsTheReducedEncoding(t *testing.T) {
@@ -849,6 +883,8 @@ func TestIngester_embedsTheReducedEncoding(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#ingesting-code
+//
 // The faithful text survives alongside it: that is what search prints and what
 // the model is given.
 func TestIngester_storesBothEncodings(t *testing.T) {
@@ -884,6 +920,8 @@ func TestIngester_storesBothEncodings(t *testing.T) {
 	}
 }
 
+// @openspec search-encoding#nothing-left
+//
 // A chunk that reduces to nothing — all syntax, no names — must still be
 // embedded and indexed as something, or it drops out of the knowledge base.
 func TestIngester_fallsBackToTheFaithfulTextWhenReducedIsEmpty(t *testing.T) {

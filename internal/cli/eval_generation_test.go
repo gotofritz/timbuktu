@@ -84,6 +84,7 @@ cases:
     must_include: [doubling, capacity]
 `
 
+// @openspec evaluation#judged
 func TestEvalCommand_stageBothWithJudge(t *testing.T) {
 	srv := fakeAnsweringServer(t,
 		"Slices grow by doubling their capacity (go.md).",
@@ -132,6 +133,7 @@ func TestEvalCommand_stageBothWithJudge(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#what-it-was-asked
 func TestEvalCommand_judgePromptIsPrintedUnderVerbose(t *testing.T) {
 	srv := fakeAnsweringServer(t, "Slices double.",
 		`{"correctness": 1, "correctness_reason": "partly"}`)
@@ -153,6 +155,7 @@ func TestEvalCommand_judgePromptIsPrintedUnderVerbose(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#without-answers
 func TestEvalCommand_judgeNeedsTheGenerationStage(t *testing.T) {
 	srv := fakeAnsweringServer(t, "anything", "{}")
 	evalHome(t, srv, generationLabels)
@@ -166,6 +169,7 @@ func TestEvalCommand_judgeNeedsTheGenerationStage(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#unknown-stage
 func TestEvalCommand_invalidStage(t *testing.T) {
 	srv := fakeAnsweringServer(t, "anything", "{}")
 	evalHome(t, srv, generationLabels)
@@ -179,6 +183,7 @@ func TestEvalCommand_invalidStage(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#judge-fails
 func TestEvalCommand_unjudgedCaseIsNotAZero(t *testing.T) {
 	// The judge answers with prose rather than a verdict. The deterministic
 	// scores still stand; the judged ones are absent rather than nil.

@@ -17,6 +17,7 @@ func runCLI(args ...string) error {
 	return cmd.Execute()
 }
 
+// @openspec setup#first-run
 func TestInitCommand_createsDirs(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -36,6 +37,8 @@ func TestInitCommand_createsDirs(t *testing.T) {
 	}
 }
 
+// @openspec setup#in-another-folder
+//
 // init --root <dir> must scaffold under that directory (config + templates with
 // root-derived paths) and leave the default ~/.tbuk untouched.
 func TestInitCommand_rootFlag(t *testing.T) {
@@ -77,6 +80,7 @@ func TestInitCommand_rootFlag(t *testing.T) {
 	}
 }
 
+// @openspec setup#after-init
 func TestInitCommand_dirsAndConfigPrivatePerms(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -90,6 +94,7 @@ func TestInitCommand_dirsAndConfigPrivatePerms(t *testing.T) {
 	wantPerm(t, filepath.Join(dir, "config.yaml"), 0o600)
 }
 
+// @openspec setup#first-run
 func TestInitCommand_writesConfig(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -108,6 +113,8 @@ func TestInitCommand_writesConfig(t *testing.T) {
 	}
 }
 
+// @openspec setup#new-setting
+//
 // init on an existing config must add default keys the file is missing while
 // preserving the user's own values, rather than leaving it partial (#96).
 func TestInitCommand_fillsMissingKeysInExistingConfig(t *testing.T) {
@@ -142,6 +149,8 @@ func TestInitCommand_fillsMissingKeysInExistingConfig(t *testing.T) {
 	}
 }
 
+// @openspec setup#nothing-missing
+//
 // init on a config that already carries every default must leave it byte-for-byte
 // untouched (nothing to add → bail).
 func TestInitCommand_completeConfigLeftUntouched(t *testing.T) {
@@ -170,6 +179,7 @@ func TestInitCommand_completeConfigLeftUntouched(t *testing.T) {
 	}
 }
 
+// @openspec setup#first-run
 func TestInitCommand_writesQATemplate(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -186,6 +196,7 @@ func TestInitCommand_writesQATemplate(t *testing.T) {
 	}
 }
 
+// @openspec setup#missing-template
 func TestInitCommand_installsMissingTemplateOnRerun(t *testing.T) {
 	// Simulate existing setup (config + brief) without anki, then re-run init.
 	home := t.TempDir()
@@ -212,6 +223,7 @@ func TestInitCommand_installsMissingTemplateOnRerun(t *testing.T) {
 	}
 }
 
+// @openspec setup#first-run
 func TestInitCommand_writesAnkiTemplate(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -228,6 +240,7 @@ func TestInitCommand_writesAnkiTemplate(t *testing.T) {
 	}
 }
 
+// @openspec setup#changed-template
 func TestInitCommand_ankiTemplateIdempotent(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -255,12 +268,14 @@ func TestInitCommand_ankiTemplateIdempotent(t *testing.T) {
 	}
 }
 
+// @openspec setup#asking-for-the-version
 func TestVersionCommand(t *testing.T) {
 	if err := runCLI("version"); err != nil {
 		t.Fatalf("version command failed: %v", err)
 	}
 }
 
+// @openspec configuration#impossible-value
 func TestRootCommand_badConfig(t *testing.T) {
 	dir := t.TempDir()
 	cfgPath := filepath.Join(dir, "bad.yaml")
@@ -274,6 +289,7 @@ func TestRootCommand_badConfig(t *testing.T) {
 	}
 }
 
+// @openspec setup#with-a-config-of-its-own
 func TestInitCommand_customConfig(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -289,6 +305,7 @@ func TestInitCommand_customConfig(t *testing.T) {
 	}
 }
 
+// @openspec setup#first-run
 func TestInitCommand_writesBriefTemplate(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -327,6 +344,7 @@ func TestInitCommand_briefTemplateBudgetIsNotTheCharLimit(t *testing.T) {
 	}
 }
 
+// @openspec setup#changed-template
 func TestInitCommand_briefTemplateIdempotent(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -354,6 +372,7 @@ func TestInitCommand_briefTemplateIdempotent(t *testing.T) {
 	}
 }
 
+// @openspec setup#changed-template
 func TestInitCommand_templateIdempotent(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)

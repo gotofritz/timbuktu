@@ -33,6 +33,7 @@ cases:
       - path: go/maps.md
 `
 
+// @openspec evaluation#a-good-set
 func TestParseSet_full(t *testing.T) {
 	set, err := eval.ParseSet(strings.NewReader(fullSet))
 	if err != nil {
@@ -77,6 +78,7 @@ func TestParseSet_full(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#a-typo
 func TestParseSet_errors(t *testing.T) {
 	tests := []struct {
 		name string
@@ -176,6 +178,7 @@ func TestParseSet_generationOnlyCaseIsValid(t *testing.T) {
 	}
 }
 
+// @openspec evaluation#a-good-set
 func TestLoadSet(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "go-docs.yaml")

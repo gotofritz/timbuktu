@@ -6,6 +6,7 @@ import (
 	"testing"
 )
 
+// @openspec terminal-safety#accents-and-emoji
 func TestStripControl(t *testing.T) {
 	tests := []struct {
 		name string
@@ -29,6 +30,7 @@ func TestStripControl(t *testing.T) {
 	}
 }
 
+// @openspec terminal-safety#escape-codes-in-an-answer
 func TestSanitizeWriter_stripsControlAcrossWrites(t *testing.T) {
 	var buf bytes.Buffer
 	w := newSanitizeWriter(&buf)
@@ -52,6 +54,7 @@ func TestSanitizeWriter_stripsControlAcrossWrites(t *testing.T) {
 	}
 }
 
+// @openspec terminal-safety#accents-and-emoji
 func TestSanitizeWriter_reassemblesSplitRune(t *testing.T) {
 	var buf bytes.Buffer
 	w := newSanitizeWriter(&buf)

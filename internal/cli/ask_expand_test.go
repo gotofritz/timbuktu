@@ -21,6 +21,8 @@ func (p plannedQueries) Queries(_ context.Context, _ []conversation.Turn, _ stri
 	return p, nil
 }
 
+// @openspec query-planning#three-wordings
+//
 // Every planned query is retrieved on, not just the first: expansion is only
 // worth a model call if the paraphrases reach the index.
 func TestRunAsk_retrievesOnEveryPlannedQuery(t *testing.T) {
@@ -55,6 +57,8 @@ func TestRunAsk_withoutAPlannerRetrievesOnTheQuestion(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#expanded-turn
+//
 // A turn records what retrieval ran, so `session show --verbose` can explain a
 // surprising answer. Under expansion that is every query, not the first of
 // them.
@@ -96,6 +100,8 @@ func TestRunAsk_emptyPlanFallsBackToTheQuestion(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#negative
+//
 // A typo in --expand fails before anything is opened or any model is called —
 // the rule --rewrite and the manifest keys already follow.
 func TestAskCommand_expandRejectsANegativeCount(t *testing.T) {
@@ -112,6 +118,8 @@ func TestAskCommand_expandRejectsANegativeCount(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#three-wordings
+//
 // End to end: the model writes the alternative wordings, retrieval runs all of
 // them, and the turn records what ran.
 func TestAskCommand_expandPlansSeveralQueries(t *testing.T) {
@@ -127,6 +135,8 @@ func TestAskCommand_expandPlansSeveralQueries(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#with-a-rewrite
+//
 // Expansion composes with the mode: condense plans the standalone question and
 // the paraphrases are of that, not of the words that were typed.
 func TestAskCommand_expandComposesWithCondense(t *testing.T) {
@@ -157,6 +167,8 @@ func TestAskCommand_expandFromTheManifest(t *testing.T) {
 	}
 }
 
+// @openspec query-planning#turned-off-once
+//
 // The flag overrides the manifest for one run, in both directions: a template
 // that expands can be asked not to.
 func TestAskCommand_expandFlagOverridesTheManifest(t *testing.T) {
@@ -198,6 +210,8 @@ func setManifestRetrieval(t *testing.T, path, line string) {
 	writeFile(t, path, out)
 }
 
+// @openspec query-planning#negative
+//
 // The REPL takes the same knob, and rejects the same typo at the same edge.
 func TestChatCommand_expandRejectsANegativeCount(t *testing.T) {
 	home := t.TempDir()

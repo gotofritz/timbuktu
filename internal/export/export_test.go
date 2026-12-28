@@ -55,6 +55,7 @@ func keys(m map[string][]byte) []string {
 	return ks
 }
 
+// @openspec export#a-knowledge-base
 func TestCreate_archivesConfigAndDataFolders(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -112,6 +113,7 @@ func TestCreate_usesForwardSlashNames(t *testing.T) {
 	}
 }
 
+// @openspec export#something-missing
 func TestCreate_skipsMissingComponents(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -129,6 +131,7 @@ func TestCreate_skipsMissingComponents(t *testing.T) {
 	}
 }
 
+// @openspec export#something-missing
 func TestCreate_disabledRawDirSkipped(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -146,6 +149,7 @@ func TestCreate_disabledRawDirSkipped(t *testing.T) {
 	}
 }
 
+// @openspec export#a-knowledge-base
 func TestCreate_includesSQLiteSidecars(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -165,6 +169,7 @@ func TestCreate_includesSQLiteSidecars(t *testing.T) {
 	}
 }
 
+// @openspec export#data-outside-the-root
 func TestCreate_componentOutsideRootUsesBasename(t *testing.T) {
 	root := t.TempDir()
 	other := t.TempDir()
@@ -215,6 +220,7 @@ func TestCreate_fileWhereDirExpectedIsArchived(t *testing.T) {
 	}
 }
 
+// @openspec export#complete
 func TestVerify_acceptsArchiveFromCreate(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -230,6 +236,7 @@ func TestVerify_acceptsArchiveFromCreate(t *testing.T) {
 	}
 }
 
+// @openspec export#cut-short
 func TestVerify_rejectsCorruptArchive(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -254,6 +261,7 @@ func TestVerify_rejectsCorruptArchive(t *testing.T) {
 	}
 }
 
+// @openspec export#cut-short
 func TestVerify_rejectsTruncatedArchive(t *testing.T) {
 	root := t.TempDir()
 	cfg := config.DefaultsForRoot(root)
@@ -371,6 +379,8 @@ func TestVerify_rejectsArchiveMissingEndOfArchiveMarker(t *testing.T) {
 	}
 }
 
+// @openspec export#cut-short
+//
 // Cutting inside the final entry's body must be rejected too, block-aligned or
 // not.
 func TestVerify_rejectsArchiveCutAtEntryBoundary(t *testing.T) {

@@ -12,6 +12,8 @@ import (
 	"github.com/gotofritz/timbuktu/internal/storage"
 )
 
+// @openspec search#by-meaning
+//
 // The two-phase vector search ranks on (id, embedding) then hydrates
 // text/path/title for only the top-K ids. This pins that the hydrated fields
 // are joined back to the correct chunk in the correct (descending-score) order

@@ -7,6 +7,7 @@ import (
 	"testing"
 )
 
+// @openspec ask#no-question
 func TestAskCommand_missingArg(t *testing.T) {
 	err := runCLI("ask")
 	if err == nil {
@@ -14,6 +15,7 @@ func TestAskCommand_missingArg(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#list
 func TestAskCommand_templateListCommand(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -44,6 +46,7 @@ func TestAskCommand_templateListCommand(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#show
 func TestAskCommand_templateShowCommand(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -76,6 +79,7 @@ func TestAskCommand_templateShowCommand(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#unknown-template
 func TestAskCommand_unknownTemplate(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -89,6 +93,7 @@ func TestAskCommand_unknownTemplate(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#show
 func TestAskCommand_templateShowNotFound(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -102,6 +107,7 @@ func TestAskCommand_templateShowNotFound(t *testing.T) {
 	}
 }
 
+// @openspec prompt-templates#list
 func TestAskCommand_templateListEmpty(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)
@@ -142,6 +148,7 @@ func TestAskCommand_templateListEmpty(t *testing.T) {
 	}
 }
 
+// @openspec health-check#installed-templates
 func TestDoctorCommand_showsPrompts(t *testing.T) {
 	home := t.TempDir()
 	setHome(t, home)

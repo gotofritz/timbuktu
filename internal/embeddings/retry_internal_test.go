@@ -18,6 +18,7 @@ func newReqFn(t *testing.T, url string) func() (*http.Request, error) {
 	}
 }
 
+// @openspec providers#busy-server
 func TestDoWithRetry_retriesThenSucceeds(t *testing.T) {
 	var calls int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -42,6 +43,7 @@ func TestDoWithRetry_retriesThenSucceeds(t *testing.T) {
 	}
 }
 
+// @openspec providers#still-failing
 func TestDoWithRetry_exhaustsReturnsLastResponse(t *testing.T) {
 	var calls int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -98,6 +100,7 @@ func TestDoWithRetry_contextCancelDuringBackoff(t *testing.T) {
 	}
 }
 
+// @openspec providers#wait-asked-for
 func TestParseRetryAfter(t *testing.T) {
 	tests := []struct {
 		in   string
@@ -116,6 +119,7 @@ func TestParseRetryAfter(t *testing.T) {
 	}
 }
 
+// @openspec providers#busy-server
 func TestOpenAIEmbedder_retriesTransient(t *testing.T) {
 	var calls int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -143,6 +147,7 @@ func TestOpenAIEmbedder_retriesTransient(t *testing.T) {
 	}
 }
 
+// @openspec providers#busy-server
 func TestOllamaEmbedder_retriesTransient(t *testing.T) {
 	var calls int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

@@ -95,6 +95,7 @@ func (s *stubEmbedder) Dimension() int { return s.dim }
 
 // ── Vector Search ──────────────────────────────────────────────────────────────
 
+// @openspec search#by-meaning
 func TestVectorSearch_returnsTopK(t *testing.T) {
 	db := openTestDB(t)
 	docID := seedDoc(t, db, "/a.txt", "Doc A")
@@ -124,6 +125,8 @@ func TestVectorSearch_returnsTopK(t *testing.T) {
 	}
 }
 
+// @openspec search#model-changed
+//
 // A query embedding whose dimension differs from the stored vectors must
 // return a loud error instead of silently scoring everything 0 (cosine
 // similarity returns 0 for mismatched lengths).
@@ -223,6 +226,7 @@ func TestHybridSearch_metadataPrefilter(t *testing.T) {
 	}
 }
 
+// @openspec search#nothing-indexed
 func TestVectorSearch_emptyDB(t *testing.T) {
 	db := openTestDB(t)
 	emb := &stubEmbedder{vec: []float32{1, 0}, dim: 2}
@@ -254,6 +258,7 @@ func TestVectorSearch_noEmbeddings(t *testing.T) {
 	}
 }
 
+// @openspec search#vector-mode
 func TestVectorSearch_minScore(t *testing.T) {
 	db := openTestDB(t)
 	docID := seedDoc(t, db, "/c.txt", "Doc C")
@@ -274,6 +279,7 @@ func TestVectorSearch_minScore(t *testing.T) {
 
 // ── Keyword Search ─────────────────────────────────────────────────────────────
 
+// @openspec search#by-words
 func TestKeywordSearch_match(t *testing.T) {
 	db := openTestDB(t)
 	docID := seedDoc(t, db, "/d.txt", "Doc D")
@@ -311,6 +317,7 @@ func TestKeywordSearch_noMatch(t *testing.T) {
 	}
 }
 
+// @openspec search#nothing-indexed
 func TestKeywordSearch_emptyDB(t *testing.T) {
 	db := openTestDB(t)
 	s := search.New(db, nil)
@@ -323,6 +330,7 @@ func TestKeywordSearch_emptyDB(t *testing.T) {
 	}
 }
 
+// @openspec search#special-characters
 func TestKeywordSearch_sanitizesSpecialChars(t *testing.T) {
 	db := openTestDB(t)
 	docID := seedDoc(t, db, "/l.txt", "Doc L")
@@ -361,6 +369,8 @@ func TestKeywordSearch_dbErrorPropagates(t *testing.T) {
 	}
 }
 
+// @openspec search#a-whole-question
+//
 // TestKeywordSearch_naturalLanguageQuestion pins the behaviour that made
 // `tbuk ask` blind to its most on-topic document: a question carries common
 // words no single chunk has to contain, so requiring every term matched
@@ -388,6 +398,8 @@ func TestKeywordSearch_naturalLanguageQuestion(t *testing.T) {
 	}
 }
 
+// @openspec search#by-words
+//
 // TestKeywordSearch_ranksByTermOverlap guards the other half of the trade: now
 // that a query no longer demands every term, BM25 ranking is what keeps
 // precision. The chunk carrying both terms must beat the one carrying only the
@@ -412,6 +424,8 @@ func TestKeywordSearch_ranksByTermOverlap(t *testing.T) {
 	}
 }
 
+// @openspec search#a-whole-question
+//
 // TestKeywordSearch_dropsStopWords checks that a common word in the question
 // does not drag in documents that match nothing else.
 func TestKeywordSearch_dropsStopWords(t *testing.T) {
@@ -431,6 +445,8 @@ func TestKeywordSearch_dropsStopWords(t *testing.T) {
 	}
 }
 
+// @openspec search#only-common-words
+//
 // TestKeywordSearch_allStopWordsStillMatches keeps a query made entirely of
 // stop words usable: dropping every term would silently match nothing.
 func TestKeywordSearch_allStopWordsStillMatches(t *testing.T) {
@@ -448,6 +464,8 @@ func TestKeywordSearch_allStopWordsStillMatches(t *testing.T) {
 	}
 }
 
+// @openspec search#a-whole-question
+//
 // TestHybridSearch_keywordLegSurvivesAQuestion checks the fusion end of the
 // same bug: with the keyword leg returning nothing, Hybrid silently degraded to
 // vector-only, so a document the embedder ranked poorly could not be rescued by
@@ -495,6 +513,9 @@ func seedForms(t *testing.T, db *sql.DB, emb []float32) {
 	seedChunk(t, db, spaced, 0, "the main consumption register is read hourly", emb)
 }
 
+// @openspec search#phrase
+// @openspec search#exact-name
+//
 // The rules of issue #136 on the keyword leg. Typing the punctuation is a
 // signal of intent: someone who goes to the trouble of typing
 // `main_consumption` wants that string, and someone who types the words apart
@@ -528,6 +549,8 @@ func TestKeywordSearch_operatorSemantics(t *testing.T) {
 	}
 }
 
+// @openspec search#hyphens
+//
 // Issue #143. The tokenizer of #136 made '-' a token character everywhere, not
 // only inside identifiers, so hyphenated English was one token and the words it
 // is made of no longer reached it. Nobody types the hyphen in a question, and
@@ -572,6 +595,8 @@ func TestKeywordSearch_hyphenatedProseReachesItsWords(t *testing.T) {
 	}
 }
 
+// @openspec search#loose-words
+//
 // The loose query reaches an identifier because searchtext.Reduce emitted its
 // split form into the indexed text (issue #138) — not because the tokenizer
 // took the identifier apart, which is exactly what it no longer does. So the
@@ -614,6 +639,8 @@ func TestKeywordSearch_looseQueryReachesSplitForms(t *testing.T) {
 	}
 }
 
+// @openspec search#loose-words
+//
 // The goal of the encoding working end to end: a prose query finds the code
 // that defines the thing. Every chunk here contains "read", so an OR-combined
 // query reaches them all — what matters is that the split form of readMeter
@@ -679,6 +706,8 @@ func TestKeywordSearch_lenientPathIgnoresOperators(t *testing.T) {
 	assertPaths(t, results, []string{"/spaced.md", "/under.md"})
 }
 
+// @openspec search#exclusion
+//
 // An exclusion has to survive fusion. The keyword leg drops the excluded chunk,
 // but the vector leg knows nothing about NOT and would hand it straight back.
 func TestHybridSearch_honoursExclusions(t *testing.T) {
@@ -711,6 +740,8 @@ func TestVectorSearch_embedsPositiveTermsOnly(t *testing.T) {
 	}
 }
 
+// @openspec search#only-an-exclusion
+//
 // A query with nothing left to embed never reaches the embedder.
 func TestVectorSearch_exclusionOnlyQueryReturnsNothing(t *testing.T) {
 	db := openTestDB(t)
@@ -768,6 +799,7 @@ func paths(results []search.SearchResult) []string {
 
 // ── Metadata Search ────────────────────────────────────────────────────────────
 
+// @openspec metadata#one-pair
 func TestMetadataSearch_singleFilter(t *testing.T) {
 	db := openTestDB(t)
 	docID := seedDoc(t, db, "/f.txt", "Doc F")
@@ -793,6 +825,7 @@ func TestMetadataSearch_singleFilter(t *testing.T) {
 	}
 }
 
+// @openspec metadata#finding-documents#several-pairs
 func TestMetadataSearch_multiFilter(t *testing.T) {
 	db := openTestDB(t)
 
@@ -828,6 +861,7 @@ func TestMetadataSearch_multiFilter(t *testing.T) {
 	}
 }
 
+// @openspec metadata#finding-documents#several-pairs
 func TestMetadataSearch_manyFilters(t *testing.T) {
 	// More than 10 filters previously produced non-alphanumeric JOIN aliases
 	// (rune('0'+10) == ':'), yielding a SQL syntax error.
@@ -864,6 +898,7 @@ func TestMetadataSearch_noFilters(t *testing.T) {
 
 // ── Hybrid Search (RRF) ────────────────────────────────────────────────────────
 
+// @openspec search#by-both
 func TestHybridSearch_combinesResults(t *testing.T) {
 	db := openTestDB(t)
 	docID := seedDoc(t, db, "/j.txt", "Doc J")
@@ -894,6 +929,7 @@ func TestHybridSearch_combinesResults(t *testing.T) {
 	}
 }
 
+// @openspec search#hybrid-mode
 func TestHybridSearch_respectsMinScore(t *testing.T) {
 	db := openTestDB(t)
 	docID := seedDoc(t, db, "/n.txt", "Doc N")
@@ -921,6 +957,7 @@ func TestHybridSearch_respectsMinScore(t *testing.T) {
 	}
 }
 
+// @openspec search#nothing-indexed
 func TestHybridSearch_emptyDB(t *testing.T) {
 	db := openTestDB(t)
 	emb := &stubEmbedder{vec: []float32{1, 0}, dim: 2}
@@ -937,6 +974,7 @@ func TestHybridSearch_emptyDB(t *testing.T) {
 
 // ── FTS5 health check ──────────────────────────────────────────────────────────
 
+// @openspec health-check#embedding-server-down
 func TestCheckFTS5_healthy(t *testing.T) {
 	db := openTestDB(t)
 	if err := search.CheckFTS5(db); err != nil {
