@@ -92,8 +92,5 @@ func TestIngestFile_embedFailureKeepsOldChunks(t *testing.T) {
   `CONTRIBUTING.md` has the setup of the hooks.
 - The evaluation in `docs/eval/` is labelled against `README.md` and `docs/user-guide.md`: moving one
   of them breaks its labels. Its corpus has `openspec/specs/` too.
-- frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and its shared workflows, which
-  `.fripouille.yml` lists: don't edit them here. This repository's own make targets go in
-  `Makefile`.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on
   GitHub. A PR that touches it gets a plan, and the merge to `main` applies it.
