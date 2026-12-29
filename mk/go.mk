@@ -1,5 +1,6 @@
-# Shared by every Go repository. Managed by frip: change it here and run
-# `frip adopt make go`, or keep a repository's own targets in its Makefile.
+# Shared by every Go repository. Managed by frip: change it only in a pull
+# request of its own, then run `frip adopt make go --pr`. A repository's own
+# targets go in its Makefile.
 #
 # Settings, given in the Makefile above the include line:
 #   BIN           the binary's name (needed by build and install)
