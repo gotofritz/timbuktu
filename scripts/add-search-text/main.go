@@ -19,6 +19,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"os"
@@ -63,11 +64,11 @@ func addSearchText(db *sql.DB) (int, error) {
 	// Drop the triggers first: they reference the column being replaced, and
 	// leaving them in place would have the backfill write into the old index.
 	for _, name := range []string{"chunks_ai", "chunks_ad", "chunks_au"} {
-		if _, err := db.Exec(`DROP TRIGGER IF EXISTS ` + name); err != nil {
+		if _, err := db.ExecContext(context.Background(), `DROP TRIGGER IF EXISTS `+name); err != nil {
 			return 0, fmt.Errorf("drop trigger %s: %w", name, err)
 		}
 	}
-	if _, err := db.Exec(`DROP TABLE IF EXISTS chunks_fts`); err != nil {
+	if _, err := db.ExecContext(context.Background(), `DROP TABLE IF EXISTS chunks_fts`); err != nil {
 		return 0, fmt.Errorf("drop index: %w", err)
 	}
 
@@ -76,7 +77,7 @@ func addSearchText(db *sql.DB) (int, error) {
 		return 0, err
 	}
 	if !has {
-		if _, err := db.Exec(`ALTER TABLE chunks ADD COLUMN search_text TEXT NOT NULL DEFAULT ''`); err != nil {
+		if _, err := db.ExecContext(context.Background(), `ALTER TABLE chunks ADD COLUMN search_text TEXT NOT NULL DEFAULT ''`); err != nil {
 			return 0, fmt.Errorf("add column: %w", err)
 		}
 	}
@@ -86,7 +87,7 @@ func addSearchText(db *sql.DB) (int, error) {
 		return 0, err
 	}
 
-	if _, err := db.Exec(`
+	if _, err := db.ExecContext(context.Background(), `
 		CREATE VIRTUAL TABLE chunks_fts USING fts5(
 		    search_text,
 		    content='chunks',
@@ -108,7 +109,7 @@ func addSearchText(db *sql.DB) (int, error) {
 		END;`); err != nil {
 		return 0, fmt.Errorf("recreate index: %w", err)
 	}
-	if _, err := db.Exec(`INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')`); err != nil {
+	if _, err := db.ExecContext(context.Background(), `INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')`); err != nil {
 		return 0, fmt.Errorf("rebuild index: %w", err)
 	}
 	return n, nil
@@ -116,7 +117,7 @@ func addSearchText(db *sql.DB) (int, error) {
 
 func hasSearchText(db *sql.DB) (bool, error) {
 	var n int
-	if err := db.QueryRow(
+	if err := db.QueryRowContext(context.Background(),
 		`SELECT COUNT(*) FROM pragma_table_info('chunks') WHERE name='search_text'`).Scan(&n); err != nil {
 		return false, fmt.Errorf("inspect chunks: %w", err)
 	}
@@ -127,7 +128,7 @@ func hasSearchText(db *sql.DB) (bool, error) {
 // before any is written: a personal knowledge base is small, and holding the
 // read cursor open across the writes is not worth the trouble.
 func backfill(db *sql.DB) (int, error) {
-	rows, err := db.Query(`SELECT id, text FROM chunks ORDER BY id`)
+	rows, err := db.QueryContext(context.Background(), `SELECT id, text FROM chunks ORDER BY id`)
 	if err != nil {
 		return 0, fmt.Errorf("read chunks: %w", err)
 	}
@@ -154,18 +155,18 @@ func backfill(db *sql.DB) (int, error) {
 		return 0, fmt.Errorf("read chunks: %w", err)
 	}
 
-	tx, err := db.Begin()
+	tx, err := db.BeginTx(context.Background(), nil)
 	if err != nil {
 		return 0, fmt.Errorf("begin: %w", err)
 	}
-	stmt, err := tx.Prepare(`UPDATE chunks SET search_text=? WHERE id=?`)
+	stmt, err := tx.PrepareContext(context.Background(), `UPDATE chunks SET search_text=? WHERE id=?`)
 	if err != nil {
 		_ = tx.Rollback()
 		return 0, fmt.Errorf("prepare: %w", err)
 	}
 	defer func() { _ = stmt.Close() }()
 	for _, e := range all {
-		if _, err := stmt.Exec(e.text, e.id); err != nil {
+		if _, err := stmt.ExecContext(context.Background(), e.text, e.id); err != nil {
 			_ = tx.Rollback()
 			return 0, fmt.Errorf("encode chunk %d: %w", e.id, err)
 		}

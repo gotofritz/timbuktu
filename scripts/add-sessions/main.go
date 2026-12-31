@@ -18,6 +18,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"os"
@@ -79,7 +80,7 @@ CREATE INDEX IF NOT EXISTS idx_session_turns_session
 
 // addSessions creates the session tables if they are not already there.
 func addSessions(db *sql.DB) error {
-	if _, err := db.Exec(sessionSchema); err != nil {
+	if _, err := db.ExecContext(context.Background(), sessionSchema); err != nil {
 		return fmt.Errorf("create session tables: %w", err)
 	}
 	return nil

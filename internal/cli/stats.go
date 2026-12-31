@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -62,7 +63,7 @@ FROM (
 )`
 
 	var s statsResult
-	err := db.QueryRow(q).Scan(&s.TotalDocuments, &s.TotalChunks, &s.EmbeddedChunks, &s.TotalSizeBytes)
+	err := db.QueryRowContext(context.Background(), q).Scan(&s.TotalDocuments, &s.TotalChunks, &s.EmbeddedChunks, &s.TotalSizeBytes)
 	if err != nil {
 		return fmt.Errorf("stats query: %w", err)
 	}

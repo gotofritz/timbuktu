@@ -1,3 +1,42 @@
+# frip:begin tooling/gitignore
+# macOS and editors
+.DS_Store
+.idea/
+*.swp
+# Secrets and local settings
+.env
+.envrc
+.claude/settings.local.json
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+badge-out/
+# JavaScript
+node_modules/
+*.tsbuildinfo
+.eslintcache
+# Go
+*.coverprofile
+go.work
+go.work.sum
+# Swift
+.build/
+.swiftpm/
+xcuserdata/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+# frip:end tooling/gitignore
+
 bin/
 
 # If you prefer the allow list template instead of the deny list, see community template:
@@ -16,22 +55,13 @@ bin/
 # Code coverage profiles and other test artifacts
 *.out
 coverage.*
-*.coverprofile
 profile.cov
 
 # Dependency directories (remove the comment below to include it)
 # vendor/
 
-# Go workspace file
-go.work
-go.work.sum
-
-# env file
-.env
-
 # Editor/IDE
 # .idea/
 # .vscode/
 
-.claude/settings.local.json
 .roborev.txt

@@ -1,25 +1,18 @@
-# golangci-lint configuration (schema v2).
-#
-# Committed so local `make lint` / the pre-commit hook and the CI lint job
-# enforce the *same* rules — without this file each runs whatever the installed
-# version defaults to, and the gate drifts silently when the pinned action
-# version bumps.
-#
-# The linter binary version is pinned in exactly one place:
-# mk/go/install-golangci-lint.sh, which `make lint` runs, locally and in CI.
+# golangci-lint's settings (schema v2). frip shares this file between
+# repositories: an exception goes in the code, as //nolint with a reason.
 version: "2"
 
 linters:
-  # The "standard" set — errcheck, govet, ineffassign, staticcheck, unused —
-  # is what CI already enforces green. Pinning it explicitly means a future
-  # golangci-lint release that changes its default set can't shift the gate
-  # underneath us without a visible change to this file.
-  default: standard
+  # Named, so that a new release with another default set changes nothing here.
+  default: standard # errcheck, govet, ineffassign, staticcheck and unused
+  enable:
+    - noctx # calls that could take a context, and so be cancelled
+  exclusions:
+    rules:
+      - path: _test\.go$
+        linters:
+          - noctx
 
-# Formatters run as a gate too (v2 keeps them separate from linters). Without
-# this block gofmt drift accumulated silently — misaligned struct tags and
-# method columns slipped past CI because nothing checked formatting. `gofmt`
-# alone (not goimports/gofumpt) matches the toolchain's own `gofmt -l`.
 formatters:
   enable:
     - gofmt
