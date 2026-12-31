@@ -14,10 +14,32 @@ on:
     branches: [main]
 
 jobs:
-  auto-release:
-    name: Compute and tag release
+  # A repository with two languages has two workflows called CI. Each starts this
+  # when it ends, and only the last one goes on.
+  ready:
+    name: Wait for every CI
     runs-on: ubuntu-latest
     if: github.event.workflow_run.conclusion == 'success'
+    permissions:
+      actions: read
+    outputs:
+      passed: ${{ steps.runs.outputs.passed }}
+    steps:
+      - name: Look at the commit's runs
+        id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$COMMIT&event=push&per_page=100" \
+            --jq '[.workflow_runs[] | select(.name == "CI") | .conclusion == "success"] | all')"
+          echo "passed=$passed" | tee -a "$GITHUB_OUTPUT"
+
+  auto-release:
+    name: Compute and tag release
+    needs: ready
+    runs-on: ubuntu-latest
+    if: needs.ready.outputs.passed == 'true'
     permissions:
       contents: write
     outputs:
