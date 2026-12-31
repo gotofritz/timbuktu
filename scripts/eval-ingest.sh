@@ -21,7 +21,7 @@ fi
 
 # One path per invocation: `tbuk ingest` takes exactly one argument.
 PATHS=(
-  README.md
+  docs/reference.md
   docs/user-guide.md
   openspec/specs
 )

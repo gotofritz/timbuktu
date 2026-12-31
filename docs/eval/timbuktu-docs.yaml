@@ -6,7 +6,7 @@ description: |
   turns (#24 / #159), and whether `--expand N` earns its model call (#25 /
   #160).
 
-  Corpus: README.md, docs/user-guide.md and openspec/specs/. Every label is in
+  Corpus: docs/reference.md, docs/user-guide.md and openspec/specs/. Every label is in
   the first two; the specs are there to be told apart from them. The recorded
   results are from an older corpus: see docs/eval/README.md.
 
@@ -24,7 +24,7 @@ cases:
   - id: context-budget
     query: what happens when the prompt is too big for the model?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: oversized prompt fails locally
         grade: 2
     answer: >-
@@ -41,7 +41,7 @@ cases:
   - id: reembed-after-model-change
     query: do I have to re-embed everything after changing the embedding model?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: changes the vector dimension
         grade: 2
     answer: >-
@@ -56,7 +56,7 @@ cases:
   - id: code-search-encoding
     query: how is source code indexed for search?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: the comments, the identifiers, and the strings
         grade: 2
     answer: >-
@@ -72,7 +72,7 @@ cases:
   - id: kebab-case-queries
     query: why does searching for a hyphenated word behave oddly?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: kebab-case name is therefore indexed as its words
     answer: >-
       The FTS5 index keeps `_` inside a token but treats `-` as a separator, so a
@@ -86,7 +86,7 @@ cases:
   - id: backup-archive
     query: how do I back up my knowledge base?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: writes a portable
         grade: 2
     answer: >-
@@ -102,7 +102,7 @@ cases:
   - id: no-restore-command
     query: is there a restore command?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: trusting an archive's embeddings is only safe
         grade: 2
     answer: >-
@@ -118,7 +118,7 @@ cases:
   - id: data-root
     query: how do I keep a second knowledge base in a different directory?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: relocates that whole directory for a single invocation
     answer: >-
       The global `--root DIR` flag relocates the whole data directory — database,
@@ -134,7 +134,7 @@ cases:
   - id: deterministic-answers
     query: how do I make the model's answers deterministic?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: deterministic answer
     answer: >-
       Set `temperature: 0` in the template's `manifest.yaml`. An explicit 0 is
@@ -147,7 +147,7 @@ cases:
   - id: stale-extracted-text
     query: why is my document not being re-extracted after I improved an extractor?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: stops its old output from being reused
     answer: >-
       The extracted-text cache filename carries `preprocess.ExtractorVersion`, so an
@@ -161,7 +161,7 @@ cases:
   - id: duplicate-paths
     query: will ingesting the same file by a relative and an absolute path index it twice?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: no double-indexing under different spellings
         grade: 2
     answer: >-
@@ -208,7 +208,7 @@ cases:
       - path: docs/user-guide.md
         contains: you cannot tell by trying two questions
         grade: 2
-      - path: README.md
+      - path: docs/reference.md
         contains: argued from numbers
     answer: >-
       You cannot tell from trying two questions — one or two examples will agree
@@ -250,7 +250,7 @@ cases:
     query: and to get it back?
     gold_query: how do I restore a knowledge base from an exported archive?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: untar it over the root
         grade: 2
     answer: >-
@@ -270,7 +270,7 @@ cases:
     query: do I need to redo anything?
     gold_query: do I need to re-embed the whole corpus after changing the embedding model?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: changes the vector dimension
         grade: 2
     answer: >-
@@ -288,7 +288,7 @@ cases:
     query: what if I want it bigger?
     gold_query: how do I raise the context token limit for a larger model?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: turns the guard off
         grade: 2
     answer: >-
@@ -326,7 +326,7 @@ cases:
     relevant:
       - path: docs/user-guide.md
         contains: prompt templates
-      - path: README.md
+      - path: docs/reference.md
         contains: manifest.yaml
     answer: >-
       Make a folder under `~/.tbuk/prompts/<name>/` holding three files:
@@ -344,7 +344,7 @@ cases:
     query: how do I make it?
     gold_query: how do I have a multi-turn conversation where tbuk remembers earlier turns?
     relevant:
-      - path: README.md
+      - path: docs/reference.md
         contains: picks up the most recently used
         grade: 2
     answer: >-
