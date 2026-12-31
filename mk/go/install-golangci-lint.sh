@@ -10,22 +10,15 @@
 #   golangci-lint is lower than the targeted Go version (1.26.2)
 #
 # The fix is to build golangci-lint with the same Go version it must lint. This
-# script pins GOTOOLCHAIN to the module's `go` directive and sources the linter
-# version from the CI workflow, so local and CI never drift. `make lint` runs
-# it automatically; it is a no-op once the right binary is installed.
+# script pins GOTOOLCHAIN to the module's `go` directive, and holds the linter's
+# version. CI runs `make lint` too, so the two never drift. `make lint` runs it
+# automatically; it is a no-op once the right binary is installed.
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-workflow="$repo_root/.github/workflows/quality-check.yml"
-gomod="$repo_root/go.mod"
+version=v2.12.2
 
-# Pinned linter version — single source of truth is the CI workflow.
-version="$(grep -oE 'version:[[:space:]]*v[0-9]+\.[0-9]+\.[0-9]+' "$workflow" \
-  | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
-if [ -z "${version:-}" ]; then
-  echo "install-golangci-lint: could not read pinned version from $workflow" >&2
-  exit 1
-fi
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+gomod="$repo_root/go.mod"
 
 # Go toolchain the module targets, e.g. "1.26.2" -> GOTOOLCHAIN "go1.26.2".
 gover="$(grep -oE '^go[[:space:]]+[0-9]+\.[0-9]+(\.[0-9]+)?' "$gomod" \
