@@ -22,3 +22,6 @@ synced:
     github/ci-go: {version: 1, path: .github/workflows/ci-go.yml}
     github/pr-template: {version: 1, path: .github/PULL_REQUEST_TEMPLATE.md}
     docs/contributing: {version: 1, path: CONTRIBUTING.md}
+    tooling/gitignore: {version: 1, path: .gitignore}
+    tooling/golangci-lint: {version: 1, path: .golangci.yml}
+    tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
