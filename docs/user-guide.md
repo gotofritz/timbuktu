@@ -9,17 +9,17 @@ no AI background required.
 
 1. [Introduction — What Is This and Why Should I Care?](#1-introduction)
 2. [Background — RAG Pipelines in Plain English](#2-background)
-3. [What Timbuktu Is Designed to Do](#3-what-timbuktu-does)
+3. [What Timbuktu Is Designed to Do](#3-what-timbuktu-is-designed-to-do)
 4. [Before You Start](#4-before-you-start)
 5. [First-Time Setup](#5-first-time-setup)
 6. [Adding Your First Document](#6-adding-your-first-document)
 7. [Adding a Folder of Documents](#7-adding-a-folder-of-documents)
 8. [Checking What Is in Your Knowledge Base](#8-checking-your-knowledge-base)
 9. [Asking Your First Questions](#9-asking-questions)
-10. [Searching Without the LLM](#10-searching)
+10. [Searching Without the LLM](#10-searching-without-the-llm)
 11. [Prompt Templates](#11-prompt-templates)
-12. [Keeping Your Knowledge Base Up to Date](#12-keeping-up-to-date)
-13. [More Complex Use Cases](#13-complex-use-cases)
+12. [Keeping Your Knowledge Base Up to Date](#12-keeping-your-knowledge-base-up-to-date)
+13. [More Complex Use Cases](#13-more-complex-use-cases)
 14. [Tips and Limitations](#14-tips-and-limitations)
 15. [Measuring How Well It Works](#15-measuring-retrieval)
 
@@ -717,7 +717,7 @@ source file, the exact bytes you indexed are still on hand. Copies are named by
 content fingerprint, so re-ingesting the same file never makes a duplicate.
 
 This archive is what lets `tbuk reindex` rebuild your whole index after an
-embedding-model change (see [section 12](#12-keeping-up-to-date)) without
+embedding-model change (see [section 12](#12-keeping-your-knowledge-base-up-to-date)) without
 needing a single original file.
 
 To skip the copy for a single run, pass `--no-raw`:
