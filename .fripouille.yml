@@ -12,7 +12,7 @@ synced:
     github/audit-go: {version: 1, path: .github/workflows/audit-go.yml}
     github/retry: {version: 2, path: .github/workflows/retry.yml}
     agents/cli: {version: 1, path: .agents/rules/cli.md}
-    agents/common: {version: 4, path: .agents/rules/common.md}
+    agents/common: {version: 5, path: .agents/rules/common.md}
     agents/deai: {version: 1, path: .agents/skills/deai/SKILL.md}
     agents/go: {version: 1, path: .agents/rules/go.md}
     agents/openspec: {version: 1, path: .agents/rules/openspec.md}
