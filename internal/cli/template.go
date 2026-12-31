@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -123,7 +124,8 @@ func launchEditor(editor, path string, stdin io.Reader, stdout, stderr io.Writer
 		return fmt.Errorf("no editor configured (set $EDITOR)")
 	}
 	args := append(fields[1:], path)
-	c := exec.Command(fields[0], args...)
+	// Not the command's context: Ctrl-C belongs to the editor while it runs.
+	c := exec.CommandContext(context.Background(), fields[0], args...)
 	c.Stdin = stdin
 	c.Stdout = stdout
 	c.Stderr = stderr

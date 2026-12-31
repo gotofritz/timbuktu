@@ -55,22 +55,13 @@ bin/
 # Code coverage profiles and other test artifacts
 *.out
 coverage.*
-*.coverprofile
 profile.cov
 
 # Dependency directories (remove the comment below to include it)
 # vendor/
 
-# Go workspace file
-go.work
-go.work.sum
-
-# env file
-.env
-
 # Editor/IDE
 # .idea/
 # .vscode/
 
-.claude/settings.local.json
 .roborev.txt

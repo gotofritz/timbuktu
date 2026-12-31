@@ -28,6 +28,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"os"
@@ -68,10 +69,10 @@ func main() {
 // on chunks, not on chunks_fts, and they name the same column before and
 // after, so they survive the drop and keep writing into the new index.
 func retokenize(db *sql.DB) error {
-	if _, err := db.Exec(`DROP TABLE IF EXISTS chunks_fts`); err != nil {
+	if _, err := db.ExecContext(context.Background(), `DROP TABLE IF EXISTS chunks_fts`); err != nil {
 		return fmt.Errorf("drop index: %w", err)
 	}
-	if _, err := db.Exec(`
+	if _, err := db.ExecContext(context.Background(), `
 		CREATE VIRTUAL TABLE chunks_fts USING fts5(
 		    search_text,
 		    content='chunks',
@@ -80,7 +81,7 @@ func retokenize(db *sql.DB) error {
 		)`); err != nil {
 		return fmt.Errorf("recreate index: %w", err)
 	}
-	if _, err := db.Exec(`INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')`); err != nil {
+	if _, err := db.ExecContext(context.Background(), `INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')`); err != nil {
 		return fmt.Errorf("rebuild index: %w", err)
 	}
 	return nil

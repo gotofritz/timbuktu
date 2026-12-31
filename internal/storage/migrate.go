@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -162,7 +163,7 @@ CREATE INDEX IF NOT EXISTS idx_session_turns_session
 // something has to be able to ask. See scripts/ for the script that adds it.
 func HasSearchTextColumn(db *sql.DB) (bool, error) {
 	var n int
-	if err := db.QueryRow(
+	if err := db.QueryRowContext(context.Background(),
 		`SELECT COUNT(*) FROM pragma_table_info('chunks') WHERE name='search_text'`,
 	).Scan(&n); err != nil {
 		return false, fmt.Errorf("storage.HasSearchTextColumn: %w", err)
@@ -180,7 +181,7 @@ func HasSearchTextColumn(db *sql.DB) (bool, error) {
 // cannot record a thread either.
 func HasSessionTables(db *sql.DB) (bool, error) {
 	var n int
-	if err := db.QueryRow(
+	if err := db.QueryRowContext(context.Background(),
 		`SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('sessions','session_turns')`,
 	).Scan(&n); err != nil {
 		return false, fmt.Errorf("storage.HasSessionTables: %w", err)
@@ -202,7 +203,7 @@ func HasSessionTables(db *sql.DB) (bool, error) {
 // scripts/ for the script that rebuilds the index.
 func ReadFTSTokenizer(db *sql.DB) (string, error) {
 	var ddl string
-	err := db.QueryRow(
+	err := db.QueryRowContext(context.Background(),
 		`SELECT sql FROM sqlite_master WHERE type='table' AND name='chunks_fts'`,
 	).Scan(&ddl)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -241,7 +242,7 @@ func RunMigrations(db *sql.DB) error {
 // exercise multi-migration and failure paths with custom lists.
 func runMigrations(db *sql.DB, migs []migration) error {
 	// Bootstrap the migrations table itself.
-	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
+	if _, err := db.ExecContext(context.Background(), `CREATE TABLE IF NOT EXISTS schema_migrations (
         version    INTEGER PRIMARY KEY,
         applied_at TEXT NOT NULL
     )`); err != nil {
@@ -252,7 +253,7 @@ func runMigrations(db *sql.DB, migs []migration) error {
 	// exceeds the latest migration this binary carries, its schema may be one we
 	// don't understand, and reading/writing it could corrupt data.
 	var dbMax sql.NullInt64
-	if err := db.QueryRow(`SELECT MAX(version) FROM schema_migrations`).Scan(&dbMax); err != nil {
+	if err := db.QueryRowContext(context.Background(), `SELECT MAX(version) FROM schema_migrations`).Scan(&dbMax); err != nil {
 		return fmt.Errorf("storage.RunMigrations read version: %w", err)
 	}
 	latest := migs[len(migs)-1].version
@@ -265,7 +266,7 @@ func runMigrations(db *sql.DB, migs []migration) error {
 		var exists int
 		// Propagate the check error rather than swallowing it: a transient
 		// failure must not read as "not applied" and re-run a migration.
-		if err := db.QueryRow(`SELECT COUNT(1) FROM schema_migrations WHERE version=?`, m.version).Scan(&exists); err != nil {
+		if err := db.QueryRowContext(context.Background(), `SELECT COUNT(1) FROM schema_migrations WHERE version=?`, m.version).Scan(&exists); err != nil {
 			return fmt.Errorf("storage.RunMigrations check v%d: %w", m.version, err)
 		}
 		if exists > 0 {
@@ -275,15 +276,15 @@ func runMigrations(db *sql.DB, migs []migration) error {
 		// Apply the migration SQL and record its version in one transaction, so a
 		// crash between the two can never leave the schema changed but unrecorded
 		// (which would re-apply it on next start).
-		tx, err := db.Begin()
+		tx, err := db.BeginTx(context.Background(), nil)
 		if err != nil {
 			return fmt.Errorf("storage.RunMigrations begin v%d: %w", m.version, err)
 		}
-		if _, err := tx.Exec(m.sql); err != nil {
+		if _, err := tx.ExecContext(context.Background(), m.sql); err != nil {
 			_ = tx.Rollback()
 			return fmt.Errorf("storage.RunMigrations v%d: %w", m.version, err)
 		}
-		if _, err := tx.Exec(
+		if _, err := tx.ExecContext(context.Background(),
 			`INSERT INTO schema_migrations(version,applied_at) VALUES(?,?)`,
 			m.version, time.Now().UTC().Format(time.RFC3339),
 		); err != nil {
