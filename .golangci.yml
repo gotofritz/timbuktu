@@ -6,8 +6,7 @@
 # version bumps.
 #
 # The linter binary version is pinned in exactly one place:
-# .github/workflows/quality-check.yml (golangci-lint-action `version:`). Install
-# that same version locally (see README) so results match CI.
+# mk/go/install-golangci-lint.sh, which `make lint` runs, locally and in CI.
 version: "2"
 
 linters:
