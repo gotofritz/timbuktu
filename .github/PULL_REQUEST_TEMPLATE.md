@@ -1,16 +1,13 @@
 ## Summary
 
-<!-- What does this PR do and why? -->
+<!-- What changes, and why? Name the issue, such as "Fixes #12". -->
 
-## TDD Checklist
+## Checklist
 
-- [ ] Every new function/method has a test written before its implementation
-- [ ] Watched each test fail before implementing (for the right reason)
-- [ ] Wrote minimal code to pass each test
-- [ ] All tests pass: `make test`
-- [ ] No race conditions: `make test-race`
-- [ ] `make qa` passes (lint + build + coverage ≥ 85%)
+- [ ] Every change in behaviour started with a test that failed
+- [ ] The checks pass: `make qa`, where there is one
+- [ ] The specs and documents say what is true now
 
-## Notes for Reviewer
+## Notes for the reviewer
 
-<!-- Anything the reviewer should pay special attention to, or context that isn't obvious from the diff. -->
+<!-- What needs a closer look, was left out, or could not be tested? Delete this section if there is nothing. -->

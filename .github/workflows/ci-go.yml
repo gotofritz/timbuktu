@@ -1,0 +1,224 @@
+name: CI
+
+# Runs `make qa` in every folder with a go.mod, the tests with the race detector,
+# and the builds of a release. A project is tested on the systems it is released
+# for: `goos` in its GoReleaser configuration.
+#
+# This file is a unit that frip shares between repositories, github/ci-go: it
+# names none of them. A repository adds a check to `qa` in its Makefile. Two
+# scripts of its own change the rest, and it can do without both:
+#   .github/scripts/ci-setup.sh      installs what the checks need
+#   .github/scripts/code-changed.sh  <base commit> go: prints code=false when a
+#                                    pull request changes nothing they read
+# The releases and the retries look for a workflow called CI.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Not by the workflow's name: a repository with two languages has two called CI.
+concurrency:
+  group: ci-go-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: Plan the Go checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.code.outputs.code }}
+      folder: ${{ steps.projects.outputs.folder }}
+      release: ${{ steps.projects.outputs.release }}
+      systems: ${{ steps.projects.outputs.systems }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request is checked out merged: HEAD^1 is main
+          persist-credentials: false
+
+      - name: Look for changes the checks read
+        id: code
+        run: |
+          code=code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ -f .github/scripts/code-changed.sh ]; then
+            code="$(bash .github/scripts/code-changed.sh "$(git rev-parse HEAD^1)" go)"
+          fi
+          case "$code" in
+            code=true | code=false) echo "$code" | tee -a "$GITHUB_OUTPUT" ;;
+            *) echo "::error::code-changed.sh printed '$code', not code=true or code=false"; exit 1 ;;
+          esac
+
+      - name: Find the projects and the systems they are released for
+        id: projects
+        run: |
+          first="$(git ls-files ':(glob)**/go.mod' | head -n 1)"
+          if [ -z "$first" ]; then
+            echo "::error::no go.mod in this repository: nothing was checked"
+            exit 1
+          fi
+          release=""
+          systems=linux
+          for file in .goreleaser.yml .goreleaser.yaml goreleaser.yml goreleaser.yaml; do
+            if [ -f "$file" ]; then
+              release="$file"
+              # What GoReleaser takes when a build names no system.
+              systems="$(yq -r '[(.builds // [{}])[] | (.goos // ["linux", "darwin", "windows"])[]] | unique | sort | join(" ")' "$file")"
+              break
+            fi
+          done
+          {
+            echo "folder=$(dirname "$first")"
+            echo "release=$release"
+            echo "systems=$systems"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  qa:
+    name: make qa (Go)
+    needs: plan
+    if: needs.plan.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ needs.plan.outputs.folder }}/go.mod
+          cache-dependency-path: "**/go.sum"
+
+      - name: Install OpenSpec
+        if: hashFiles('openspec/**') != ''
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: Install what the repository needs
+        if: hashFiles('.github/scripts/ci-setup.sh') != ''
+        run: bash .github/scripts/ci-setup.sh
+
+      - name: Check every project
+        run: |
+          while IFS= read -r file; do
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            go -C "$dir" mod tidy -diff < /dev/null
+            make -C "$dir" qa < /dev/null
+          done < <(git ls-files ':(glob)**/go.mod')
+
+      - name: No file changed
+        run: git diff --exit-code
+
+  race:
+    name: Race detector
+    needs: plan
+    if: needs.plan.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ needs.plan.outputs.folder }}/go.mod
+          cache-dependency-path: "**/go.sum"
+
+      - name: Install what the repository needs
+        if: hashFiles('.github/scripts/ci-setup.sh') != ''
+        run: bash .github/scripts/ci-setup.sh
+
+      - name: Test every project
+        run: &test |
+          while IFS= read -r file; do
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            go -C "$dir" vet ./... < /dev/null
+            go -C "$dir" test -race -count=1 ./... < /dev/null
+          done < <(git ls-files ':(glob)**/go.mod')
+
+  windows:
+    name: Test on Windows
+    needs: plan
+    if: needs.plan.outputs.code == 'true' && contains(needs.plan.outputs.systems, 'windows')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ needs.plan.outputs.folder }}/go.mod
+          cache-dependency-path: "**/go.sum"
+
+      - name: Test every project
+        shell: bash
+        run: *test
+
+  # After the merge only: runners with macOS are often missing. A failure still
+  # stops the release, which waits for this workflow.
+  macos:
+    name: Test on macOS
+    needs: plan
+    if: github.event_name == 'push' && contains(needs.plan.outputs.systems, 'darwin')
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ needs.plan.outputs.folder }}/go.mod
+          cache-dependency-path: "**/go.sum"
+
+      - name: Test every project
+        run: *test
+
+  release-build:
+    name: Build as a release does
+    needs: plan
+    if: needs.plan.outputs.code == 'true' && needs.plan.outputs.release != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ needs.plan.outputs.folder }}/go.mod
+          cache-dependency-path: "**/go.sum"
+
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: "~> v2"
+          args: build --snapshot --clean
+
+  # The check that main waits for: github/settings requires it by this name.
+  passed:
+    name: Go checks
+    needs: [plan, qa, race, windows, macos, release-build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) exit 1 ;;
+            esac
+          done
