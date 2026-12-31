@@ -16,7 +16,11 @@ poll="${POLL_SECONDS:-60}"
 
 # What a job without a runner looks like: cancelled, and never given one.
 no_runner='[.jobs[] | select(.conclusion == "cancelled" and .runner_id == 0)] | length > 0'
-failed='[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length > 0'
+# A job that GitHub made only once that one had ended, such as the last one of a CI, which sums up the others,
+# failed because of it. Any other that failed is a check that really failed.
+failed='([.jobs[] | select(.conclusion == "cancelled" and .runner_id == 0) | .completed_at] | max) as $ended
+  | [.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")
+    | select($ended == null or .created_at < $ended)] | length > 0'
 
 for ((retry = 0; ; retry++)); do
   state="$(gh api "$repo/actions/runs/$run")"
