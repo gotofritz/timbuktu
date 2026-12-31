@@ -149,16 +149,8 @@ personal knowledge base from your own files.
 
 This guide assumes:
 
-1. **Timbuktu is installed.** The easiest way is to grab a pre-built binary
-   from the [Releases page](https://github.com/gotofritz/timbuktu/releases):
-   download the archive for your OS/architecture, extract the `tbuk` binary,
-   and move it onto your `PATH` (e.g. `/usr/local/bin` on macOS/Linux; on
-   Windows unzip `tbuk.exe` into a folder on your `PATH`). No Go
-   toolchain is needed — the binary is self-contained. Linux, macOS and Windows
-   are all built *and* tested on every change. If you prefer to build
-   from source, see the [README](../README.md#install). Then run `tbuk version`
-   — it should print a version number. If you get "command not found", the
-   binary is not on your `PATH`.
+1. **Timbuktu is installed.** See [Install](#install) below. `tbuk version` should
+   print a version number.
 
 2. **An AI backend is available.** Timbuktu needs two things: an *embedding*
    model (to fingerprint your text) and a *chat* model (to write answers). The
@@ -169,6 +161,47 @@ This guide assumes:
 
 3. **You have some documents** to index — notes, PDFs, saved articles, anything
    in the supported formats.
+
+### Install
+
+Each tagged release publishes standalone binaries for Linux, macOS, and Windows
+(amd64 and arm64) on the [Releases page](https://github.com/gotofritz/timbuktu/releases).
+No Go toolchain required — the binary is statically linked (pure-Go SQLite).
+
+Download the archive for your platform, extract `tbuk`, and put it on your
+`PATH`. For example, on macOS/Linux:
+
+```bash
+# pick the asset matching your OS/arch from the latest release
+VERSION=v1.0.23         # replace with the latest tag
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')   # linux or darwin
+ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+
+# the download path keeps the leading "v"; the asset filename drops it
+curl -sSL -o tbuk.tar.gz \
+  "https://github.com/gotofritz/timbuktu/releases/download/${VERSION}/tbuk_${VERSION#v}_${OS}_${ARCH}.tar.gz"
+tar -xzf tbuk.tar.gz tbuk
+sudo mv tbuk /usr/local/bin/     # or any dir on your PATH
+tbuk version
+```
+
+On Windows, download the `_windows_amd64.zip` (or `_windows_arm64.zip`)
+asset, unzip it, and move `tbuk.exe` to a folder on your `PATH`.
+
+#### Verifying the download (optional)
+
+Every release archive carries a signed build-provenance attestation binding
+it to the workflow run that built it. With the [GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify tbuk.tar.gz --repo gotofritz/timbuktu
+```
+
+A successful check proves the archive was produced by this repository's
+release workflow and has not been altered since.
+
+To build it from source instead, see the
+[developer guide](developer-guide.md#set-up).
 
 ### Choosing an AI backend
 
@@ -430,8 +463,8 @@ Prompts
   templates:   qa
 ```
 
-If any line shows an error (✗ or "unreachable"), check the Troubleshooting
-section in the README before continuing.
+If any line shows an error (✗ or "unreachable"), check
+[Troubleshooting](reference.md#troubleshooting) before continuing.
 
 ---
 

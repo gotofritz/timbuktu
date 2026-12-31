@@ -82,15 +82,18 @@ func TestIngestFile_embedFailureKeepsOldChunks(t *testing.T) {
 - The reference is `<area>#<scenario>`, in lower case, every run of other characters one hyphen.
   Use `<area>#<requirement>#<scenario>` when two requirements of an area share a scenario name.
 - `make scenarios` (part of `make qa`) fails on a scenario with no test, and on a reference to no
-  scenario. It needs `npm install -g @fission-ai/openspec@2.4.1`.
+  scenario. It needs `pnpm install -g @fission-ai/openspec@2.4.1`.
 - It does not check `openspec/changes/`: add the references in the PR that archives the change.
 
 ## Only here
 
-- `README.md` is the one place that says which Go version is needed, and it matches `go.mod`.
+- `docs/developer-guide.md` is the one place that says which Go version is needed, and it matches
+  `go.mod`.
+- `docs/reference.md` has every command and setting, and `docs/user-guide.md` teaches them: update
+  both when what the user sees changes.
 - `cz check` runs on commit messages, and `feat` and `fix` make the release's changelog.
-  `CONTRIBUTING.md` has the setup of the hooks.
-- The evaluation in `docs/eval/` is labelled against `README.md` and `docs/user-guide.md`: moving one
+  `docs/developer-guide.md` has the setup of the hooks.
+- The evaluation in `docs/eval/` is labelled against `docs/reference.md` and `docs/user-guide.md`: moving one
   of them breaks its labels. Its corpus has `openspec/specs/` too.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on
   GitHub. A PR that touches it gets a plan, and the merge to `main` applies it.

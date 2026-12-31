@@ -5,8 +5,8 @@ notes that the flip waits on the eval harness:
 
 | Default | Where it says so | Issue |
 |---|---|---|
-| `retrieval.rewrite: condense` | `README.md`, Conversation threads | [#159](../../../../issues/159), roadmap #24 |
-| `retrieval.expand: N` | `README.md`, Conversation threads | [#160](../../../../issues/160), roadmap #25 |
+| `retrieval.rewrite: condense` | `docs/reference.md`, Conversation threads | [#159](../../../../issues/159), roadmap #24 |
+| `retrieval.expand: N` | `docs/reference.md`, Conversation threads | [#160](../../../../issues/160), roadmap #25 |
 
 The harness now exists. This directory is where it gets pointed at a real
 corpus so those two decisions stop being deferred.
@@ -38,12 +38,13 @@ default is settled without ever invoking a condenser.
 
 ## Reproducing
 
-The corpus is `README.md`, `docs/user-guide.md` and `openspec/specs/`. Every
+The corpus is `docs/reference.md`, `docs/user-guide.md` and `openspec/specs/`. Every
 label is in the first two; the specs say similar things in other words, so that
 there is something to tell them apart from.
 
 **The results below are from an older corpus**, of eleven documents: the first
-two, and the design document and plans that the specs replaced. The labels are
+two, when `README.md` held what `docs/reference.md` does now, and the design
+document and plans that the specs replaced. The labels are
 the same, but the numbers cannot be compared with a new run. Record all of them
 again before using one as a baseline.
 

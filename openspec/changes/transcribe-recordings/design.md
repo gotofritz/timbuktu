@@ -96,7 +96,7 @@ this change.
 `whisper.cpp` ships official Go bindings, but they are cgo, and Apple's Speech
 framework is Swift-only. This repo's release promise is a statically linked,
 pure-Go binary cross-compiled to six OS/arch pairs in one GoReleaser run
-(`README.md`). Linking either engine ends cross-compilation and turns every
+(`docs/user-guide.md`). Linking either engine ends cross-compilation and turns every
 release into a per-platform toolchain problem, for a feature most ingests never
 touch. There is no mature pure-Go whisper inference either (no usable ggml
 port).
