@@ -21,3 +21,4 @@ synced:
     agents/troglodyte: {version: 1, path: .agents/skills/troglodyte/SKILL.md}
     github/ci-go: {version: 1, path: .github/workflows/ci-go.yml}
     github/pr-template: {version: 1, path: .github/PULL_REQUEST_TEMPLATE.md}
+    docs/contributing: {version: 1, path: CONTRIBUTING.md}
