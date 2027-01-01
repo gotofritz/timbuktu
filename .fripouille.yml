@@ -1,7 +1,7 @@
-# Created by frip discover. Declare or correct component functions here.
-# "unknown" means not decided yet: detection still applies.
+# Created by frip discover. Declare or correct the tags of each component here.
+# {} declares nothing: frip goes by the files.
 components:
-  .: {function: cli}
+  .: {tags: [cli]}
 synced:
   .:
     make/go: {version: 6, path: mk/go.mk}
