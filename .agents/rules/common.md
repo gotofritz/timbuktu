@@ -23,8 +23,8 @@ frip copies some files into several repositories. `.fripouille.yml` lists them u
 - Never change a shared file, or `synced`, unless the user agreed to that change.
 - Makefile: settings go above the `include` lines, own targets below them, each with a `## ` help text. Before you add a target, look in `make help` and in the settings at the top of `mk/*.mk`.
 - `qa: my-check`, without a recipe, adds to a shared target. A recipe would replace the shared one: ask first.
-- An improvement that every repository should get: propose it to the user. If they agree, make it in the PR it belongs to, or in one of its own, and name no repository in it. Tell them to run `frip adopt make python --pr` after the merge.
-- Something shared is missing, such as a first Makefile: ask the user to run `frip setup make --pr`. Don't copy it from another repository.
+- An improvement that every repository should get: propose it to the user. If they agree, or ask for it themselves, use the `share-improvement` skill (`.agents/skills/share-improvement/SKILL.md`).
+- Something shared is missing, such as a first Makefile: ask the user to run `frip update --pr`. Don't copy it from another repository.
 
 ## Commits
 

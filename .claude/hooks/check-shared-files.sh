@@ -68,7 +68,7 @@ holds() {
       esac
       ;;
     agents/tdd) [[ "$REL" == .claude/hooks/check-tdd.sh ]] || in_skill tdd && return 0 ;;
-    agents/deai) in_skill deai && return 0 ;;
+    agents/deai | agents/share-improvement) in_skill "$name" && return 0 ;;
     agents/openspec) in_skill openspec || in_skill 'openspec-*' && return 0 ;;
     agents/troglodyte | agents/ponytail)
       in_skill "$name" || in_skill "$name-*" && return 0
