@@ -12,7 +12,7 @@ synced:
     github/audit-go: {version: 1, path: .github/workflows/audit-go.yml}
     github/retry: {version: 2, path: .github/workflows/retry.yml}
     agents/cli: {version: 1, path: .agents/rules/cli.md}
-    agents/common: {version: 5, path: .agents/rules/common.md}
+    agents/common: {version: 6, path: .agents/rules/common.md}
     agents/deai: {version: 1, path: .agents/skills/deai/SKILL.md}
     agents/go: {version: 1, path: .agents/rules/go.md}
     agents/openspec: {version: 1, path: .agents/rules/openspec.md}
@@ -25,3 +25,4 @@ synced:
     tooling/gitignore: {version: 1, path: .gitignore}
     tooling/golangci-lint: {version: 1, path: .golangci.yml}
     tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
+    agents/share-improvement: {version: 1, path: .agents/skills/share-improvement/SKILL.md}
