@@ -5,7 +5,7 @@ components:
 synced:
   .:
     make/go: {version: 6, path: mk/go.mk}
-    make/common: {version: 3, path: mk/common.mk}
+    make/common: {version: 4, path: mk/common.mk}
     github/settings: {version: 4, path: infra/modules/repository/main.tf}
     github/pr-title: {version: 2, path: .github/workflows/pr-title.yml}
     github/release-go: {version: 2, path: .github/workflows/auto-release.yml}
