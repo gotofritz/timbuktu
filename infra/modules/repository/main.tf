@@ -22,11 +22,6 @@ locals {
   required_checks = setunion(var.required_checks, local.found_checks)
 }
 
-# As it is on GitHub now, for the check on its visibility below.
-data "github_repository" "current" {
-  name = var.name
-}
-
 resource "github_repository" "this" {
   name         = var.name
   description  = var.description
@@ -69,8 +64,10 @@ resource "github_repository" "this" {
     # create a repository, so the one it came from is not a change to make.
     ignore_changes = [visibility, pages, template]
 
-    precondition {
-      condition     = data.github_repository.current.visibility == "public"
+    # The repository as it is on GitHub now, not looked up by var.name, so that
+    # a plan that renames it still finds it.
+    postcondition {
+      condition     = self.visibility == "public"
       error_message = "${var.name} is not public. These settings need a public repository: on GitHub's free plan a private one has no rulesets. Make it public on GitHub, or leave this configuration out."
     }
   }
